@@ -54,6 +54,8 @@ h1,h2,h3,p{margin:0}
 .icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .icon-btn svg{width:20px;height:20px}
 .icon-btn[disabled]{opacity:.3;pointer-events:none}
+.icon-btn.on{color:var(--crust2);border-color:#7a5a20}
+.topic-box{margin-top:10px;padding:12px;border-radius:12px;background:#120e0c;border:1px dashed var(--crust);font-weight:700;font-size:18px;text-align:center;word-break:break-all;user-select:all;-webkit-user-select:all}
 
 /* banners */
 .banner{margin:10px 0;padding:10px 12px;border-radius:12px;font-size:13px;border:1px solid var(--line);background:var(--card)}
@@ -351,6 +353,12 @@ function toast(msg) {
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const lsDel = k => { try { localStorage.removeItem(k); } catch {} };
+const DEVICE_ID = (() => { let d = lsGet('cc_device', ''); if (!d) { d = newId(); lsSet('cc_device', d); } return d; })();
+async function ntfySend(topic, title, message, priority = 3) {
+  if (!topic) return false;
+  try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title, message, tags: ['pizza'], priority, click: location.href.split('#')[0] }) }); return true; }
+  catch { return false; }
+}
 
 // ---------- sound ----------
 let actx = null;
@@ -496,6 +504,7 @@ const ICON = {
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6.1 6.7.8-5 4.6 1.4 6.6L12 17.4l-6 3.3 1.4-6.6-5-4.6 6.7-.8z"/></svg>',
   close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
   chef: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14a4 4 0 0 1-.9-7.9A5 5 0 0 1 15.6 5 4 4 0 1 1 17 14"/><path d="M7 14v6h10v-6M7 17h10"/></svg>'
 };
 
@@ -611,7 +620,7 @@ function effStage(o, now = Date.now()) {
     remaining = t + dur - now; for (let k = s + 1; k <= 3; k++) remaining += (d[k - 1] || 0);
     frac = Math.min(1, Math.max(0, (now - t) / dur));
   }
-  return { s, remaining: Math.max(0, remaining), frac };
+  return { s, remaining: Math.max(0, remaining), frac, at: t };
 }
 function trackerBar(o, compact) {
   const e = effStage(o), st = stageList(o);
@@ -675,9 +684,44 @@ function soundBanner() {
   if (soundOn()) return null;
   return h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '10px' }, onclick: () => { unlockAudio(); setTimeout(() => { ding(1); render(); }, 80); } }, 'Tap here to turn on order sounds');
 }
+// ---------- phone alerts for whoever ordered (ntfy) ----------
+function alertFor(o, s) {
+  if (s === 'rejected') return ['Sorry', "The chef couldn't do this one. Give them a shout."];
+  if (s === 1) return ["Chef's on it!", 'Ready in about ' + (o.timerMin || '?') + ' min.'];
+  if (s === 2) return ['In the oven', 'Getting the char on it.'];
+  if (s === 3) return ['Quality check', 'Nearly there.'];
+  if (s === 4) return o.pickup === 'bring' ? ['On its way!', 'Heading to: ' + (o.where || 'you')] : ["It's ready!", 'Come and get it from ' + collectFrom() + '.'];
+  return null;
+}
+function topicOf(uid) { const u = S.users.find(x => x.id === uid); return u && u.ntfyTopic ? String(u.ntfyTopic) : ''; }
+function alertCustomer(o, s) { const topic = topicOf(o.userId), m = alertFor(o, s); if (topic && m) ntfySend(topic, m[0], m[1], s === 4 ? 4 : 3); }
+// Stages the timer moves on: the chef device that started the order sends the alert straight away.
+// Any other open chef device steps in after 15 seconds if that one's closed. Each stage only goes once.
+const alertedHere = new Set();
+function timerAlerts() {
+  const now = Date.now();
+  for (const o of S.admin.orders) {
+    if (o.status !== 'active' || !topicOf(o.userId)) continue;
+    const e = effStage(o);
+    if (e.s < 2 || e.s <= (Number(o.alerted) || 0)) continue;
+    const key = o.id + ':' + e.s;
+    if (alertedHere.has(key)) continue;
+    if (o.chefDevice !== DEVICE_ID && now - (e.at || now) < 15000) continue;
+    alertedHere.add(key);
+    DB.update('orders', o.id, { alerted: e.s }).catch(() => {});
+    alertCustomer(o, e.s);
+  }
+}
+let topicMade = false;
+function ensureChefTopic() { // the chef always gets an order-alert topic, even if they never logged in the long way
+  if (topicMade || S.mode !== 'live' || !S.admin.authed || !S.ready || S.settings.ntfyTopic) return;
+  topicMade = true;
+  DB.merge('meta', 'settings', { ntfyTopic: 'craicandcrust-' + Math.random().toString(36).slice(2, 10) }).catch(() => { topicMade = false; });
+}
 let lastNag = 0;
 function chefNag() {
   if (!S.admin.authed) return;
+  timerAlerts();
   const pending = S.admin.orders.filter(o => o.status === 'sent').length;
   const t = pending ? '(' + pending + ') New order | Craic and Crust' : 'Craic and Crust';
   if (document.title !== t) document.title = t;
@@ -772,6 +816,7 @@ function topBar() {
   return h('div', { class: 'topbar' },
     h('div', { class: 'logo', svg: LOGO }),
     h('div', { class: 'grow' }, h('div', { class: 'brand-name display' }, 'Craic ', h('span', null, 'and'), ' Crust'), h('div', { class: 'hello' }, 'Bout ye, ' + S.me.name)),
+    h('button', { class: 'icon-btn' + (myTopic() ? ' on' : ''), title: 'Pizza alerts', 'aria-label': 'Pizza alerts', svg: ICON.bell, onclick: openAlerts }),
     S.admin.authed && h('a', { class: 'icon-btn', href: '#admin', title: "Chef's corner", 'aria-label': "Chef's corner", svg: ICON.chef }),
     h('button', { class: 'icon-btn', title: 'Log out', 'aria-label': 'Log out', svg: ICON.logout, onclick: async () => { if (await askConfirm('Log out?', 'You can log back in with your PIN.', 'Log out')) logout(); } }));
 }
@@ -1071,7 +1116,10 @@ function trackerBody(o) {
   const going = o.status === 'sent' || o.status === 'active';
   const soundOff = going && !(actx && actx.state === 'running');
   return h('div', null, live('trk:' + o.id, () => trackerTop(o.id)),
-    going && h('p', { class: 'muted small center', style: { marginTop: '12px' } }, "Keep the app open and you'll get a ding at each stage."),
+    going && (myTopic()
+      ? h('p', { class: 'muted small center', style: { marginTop: '12px' } }, "Your phone will buzz as it goes, even with the app closed.")
+      : h('div', { class: 'center', style: { marginTop: '12px' } }, h('p', { class: 'muted small' }, "Keep the app open for a ding at each stage, or get a buzz even when it's closed."),
+          h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '8px' }, onclick: openAlerts }, 'Set up phone alerts'))),
     soundOff && h('div', { class: 'center', style: { marginTop: '8px' } }, h('button', { class: 'btn btn-gold btn-small', onclick: () => { unlockAudio(); setTimeout(() => { ding(1, 0.5); render(); }, 80); } }, 'Turn on the dings')),
     h('div', { class: 'card', style: { marginTop: '18px' } },
       h('div', { class: 'row between' }, h('div', { class: 'display', style: { fontSize: '22px' } }, 'Your order'), h('span', { class: 'muted small' }, fmtWhen(o.createdAt))),
@@ -1096,6 +1144,27 @@ async function rateItem(o, idx, n) {
     await DB.set('ratings', o.id + '_' + idx, { pizzaId: i.pizzaId || '', pizzaName: i.kind === 'byo' ? 'Build your own' : i.name, stars: n, userId: S.me.id, userName: S.me.name, orderId: o.id, at: Date.now() });
     toast('Thanks! The chef will see that.');
   } catch { toast("Couldn't save that rating"); }
+}
+function myTopic() { return S.me ? topicOf(S.me.id) : ''; }
+async function openAlerts() {
+  let topic = myTopic();
+  if (!topic) {
+    topic = 'craicandcrust-' + Math.random().toString(36).slice(2, 10);
+    try { await DB.update('users', S.me.id, { ntfyTopic: topic }); } catch { return toast("Couldn't set up alerts. Try again."); }
+  }
+  openSheet(h('div', null,
+    h('h2', { class: 'display' }, 'Pizza alerts'),
+    h('p', { class: 'muted center', style: { marginTop: '6px' } }, 'Get a buzz at every stage of your order, even with the app closed.'),
+    h('div', { class: 'card', style: { marginTop: '14px' } },
+      h('div', { class: 'li-name' }, '1. Get the free ntfy app'),
+      h('div', { class: 'li-sub' }, 'From the App Store or Google Play.'),
+      h('div', { class: 'li-name', style: { marginTop: '14px' } }, '2. Subscribe to your topic'),
+      h('div', { class: 'li-sub' }, 'In ntfy tap +, put this in exactly, then tap Subscribe and allow notifications.'),
+      h('div', { class: 'topic-box' }, topic),
+      h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '8px' }, onclick: async () => { try { await navigator.clipboard.writeText(topic); toast('Copied'); } catch { toast('Type it in from above'); } } }, 'Copy it'),
+      h('div', { class: 'li-name', style: { marginTop: '14px' } }, '3. Test it'),
+      h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '8px' }, onclick: async () => { toast((await ntfySend(topic, 'Craic and Crust', "Test buzz. You'll get these for your orders.")) ? 'Sent. Check your phone.' : "Couldn't send it. Check your signal."); } }, 'Send me a test')),
+    h('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '14px' }, onclick: async () => { try { await DB.update('users', S.me.id, { ntfyTopic: '' }); closeSheet(); toast('Alerts turned off'); } catch { toast("Couldn't turn them off"); } } }, 'Turn alerts off')));
 }
 const STAGE_NOTES = { 1: "Chef's on it. Prep has started.", 2: 'Your pizza is in the oven.', 3: 'Quality check. Nearly there.' };
 function stageDing(s) { ding(1, 0.5); buzz(160); toast(STAGE_NOTES[s]); }
@@ -1175,6 +1244,7 @@ function adminLogin() {
 function watchAdmin() {
   unsubAdmin.forEach(f => f()); unsubAdmin = [];
   S.admin.ordersInit = false;
+  ensureChefTopic();
   unsubAdmin.push(DB.watchCol('orders', list => {
     S.admin.orders = list;
     const fresh = list.filter(o => o.status === 'sent' && !S.admin.seen.has(o.id));
@@ -1220,7 +1290,7 @@ function newOrderCard(o) {
     adminLines(o),
     h('div', { class: 'lbl' }, 'How long will it take?'), chips,
     h('div', { class: 'btn-row' },
-      h('button', { class: 'btn btn-danger btn-small', style: { flex: '0 0 auto' }, onclick: async () => { if (await askConfirm('Reject this order?', o.userName + " will see that you couldn't make it.", 'Reject it', true)) DB.update('orders', o.id, { status: 'rejected', doneAt: Date.now() }); } }, 'Reject'),
+      h('button', { class: 'btn btn-danger btn-small', style: { flex: '0 0 auto' }, onclick: async () => { if (await askConfirm('Reject this order?', o.userName + " will see that you couldn't make it.", 'Reject it', true)) { try { await DB.update('orders', o.id, { status: 'rejected', doneAt: Date.now() }); alertCustomer(o, 'rejected'); } catch { toast("Couldn't reject it"); } } } }, 'Reject'),
       h('button', { class: 'btn btn-primary', onclick: () => confirmOrder(o) }, 'Confirm and start')));
 }
 async function confirmOrder(o) {
@@ -1229,7 +1299,7 @@ async function confirmOrder(o) {
   const sum = split.reduce((a, b) => a + Number(b), 0) || 100;
   const now = Date.now();
   const durations = split.map(p => Math.round(mins * 60000 * Number(p) / sum));
-  try { await DB.update('orders', o.id, { status: 'active', confirmedAt: now, stage: 1, stageStartedAt: now, durations, timerMin: mins }); toast('Started: ' + mins + ' min timer'); }
+  try { await DB.update('orders', o.id, { status: 'active', confirmedAt: now, stage: 1, stageStartedAt: now, durations, timerMin: mins, alerted: 1, chefDevice: DEVICE_ID }); toast('Started: ' + mins + ' min timer'); alertCustomer({ ...o, timerMin: mins }, 1); }
   catch { toast("Couldn't update that order"); }
 }
 function activeOrderCard(o) {
@@ -1253,7 +1323,7 @@ function adminStageInfo(id) {
 async function nextStage(o) {
   const e = effStage(o);
   if (e.s >= 4) { toast("It's ready already. Tap " + (o.pickup === 'bring' ? 'Delivered' : 'Collected') + ' when they have it.'); return; }
-  try { await DB.update('orders', o.id, { stage: e.s + 1, stageStartedAt: Date.now() }); } catch { toast("Couldn't move it on"); }
+  try { await DB.update('orders', o.id, { stage: e.s + 1, stageStartedAt: Date.now(), alerted: e.s + 1 }); alertCustomer(o, e.s + 1); } catch { toast("Couldn't move it on"); }
 }
 async function finishOrder(o) {
   const e = effStage(o);
@@ -1483,6 +1553,7 @@ function adminSettings() {
       h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '10px' }, onclick: async () => { try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast('Copy it from above'); } } }, 'Copy link')),
     card(h('div', { class: 'li-name' }, 'Phone alerts (ntfy)'),
       h('div', { class: 'li-sub' }, 'In the ntfy app, subscribe to this topic and every new order buzzes your phone. Keep it to yourself.'),
+      h('div', { class: 'li-sub', style: { marginTop: '6px' } }, 'Everyone else can get alerts for their own orders from the bell at the top of the app.'),
       h('div', { class: 'field' }, inp('topic', st.ntfyTopic || '', { autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' })),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn btn-ghost btn-small', onclick: () => saveSettings({ ntfyTopic: topicNow() }) }, 'Save topic'),
@@ -1557,6 +1628,7 @@ async function startData() {
       S.ready = true;
       if (lsGet('cc_admin', '') === adminHashNow()) { S.admin.authed = true; watchAdmin(); }
     }
+    ensureChefTopic();
     softRender();
   }, onDbErr);
   DB.watchCol('users', list => {
