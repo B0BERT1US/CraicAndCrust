@@ -8,8 +8,8 @@
 <meta name="description" content="Order pizza from the Craic and Crust kitchen.">
 <meta name="theme-color" content="#120e0c">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -357,10 +357,14 @@ let actx = null;
 function unlockAudio() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state === 'running') return;
+    const p = actx.resume(); if (p && p.catch) p.catch(() => {});
+    // a silent blip inside the tap is what really wakes sound up on iPhones
+    const s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
   } catch {}
 }
-document.addEventListener('pointerdown', unlockAudio, { passive: true });
+// phones only count the END of a tap as a proper tap for sound, so listen for those too
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true, capture: true }));
 function ding(times = 2, vol = 0.5) {
   if (!actx) return;
   if (actx.state === 'suspended') actx.resume().catch(() => {});
@@ -665,7 +669,22 @@ function checkReadyAlerts() {
     else if (e.s >= 1 && e.s <= 3) stageDing(e.s); // a wee ding for each stage on the way
   }
 }
-setInterval(() => { tickLive(); checkReadyAlerts(); }, 1000);
+// chef side: tab title shows waiting orders, and it keeps dinging every 30s until they're confirmed
+function soundOn() { return !!(actx && actx.state === 'running'); }
+function soundBanner() {
+  if (soundOn()) return null;
+  return h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '10px' }, onclick: () => { unlockAudio(); setTimeout(() => { ding(1); render(); }, 80); } }, 'Tap here to turn on order sounds');
+}
+let lastNag = 0;
+function chefNag() {
+  if (!S.admin.authed) return;
+  const pending = S.admin.orders.filter(o => o.status === 'sent').length;
+  const t = pending ? '(' + pending + ') New order | Craic and Crust' : 'Craic and Crust';
+  if (document.title !== t) document.title = t;
+  if (!pending) { lastNag = Date.now(); return; }
+  if (Date.now() - lastNag > 30000) { lastNag = Date.now(); ding(2); buzz([300, 120, 300]); }
+}
+setInterval(() => { tickLive(); checkReadyAlerts(); chefNag(); }, 1000);
 
 // ---------- "make it an app" helper (add to home screen) ----------
 const isStandalone = () => window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
@@ -1053,7 +1072,7 @@ function trackerBody(o) {
   const soundOff = going && !(actx && actx.state === 'running');
   return h('div', null, live('trk:' + o.id, () => trackerTop(o.id)),
     going && h('p', { class: 'muted small center', style: { marginTop: '12px' } }, "Keep the app open and you'll get a ding at each stage."),
-    soundOff && h('div', { class: 'center', style: { marginTop: '8px' } }, h('button', { class: 'btn btn-gold btn-small', onclick: () => { unlockAudio(); setTimeout(() => { ding(1, 0.3); render(); }, 80); } }, 'Turn on the dings')),
+    soundOff && h('div', { class: 'center', style: { marginTop: '8px' } }, h('button', { class: 'btn btn-gold btn-small', onclick: () => { unlockAudio(); setTimeout(() => { ding(1, 0.5); render(); }, 80); } }, 'Turn on the dings')),
     h('div', { class: 'card', style: { marginTop: '18px' } },
       h('div', { class: 'row between' }, h('div', { class: 'display', style: { fontSize: '22px' } }, 'Your order'), h('span', { class: 'muted small' }, fmtWhen(o.createdAt))),
       h('div', { style: { marginTop: '8px' } }, (o.items || []).map((i, idx) => h('div', { class: 'line-item' }, artFor(i),
@@ -1079,7 +1098,7 @@ async function rateItem(o, idx, n) {
   } catch { toast("Couldn't save that rating"); }
 }
 const STAGE_NOTES = { 1: "Chef's on it. Prep has started.", 2: 'Your pizza is in the oven.', 3: 'Quality check. Nearly there.' };
-function stageDing(s) { ding(1, 0.3); buzz(160); toast(STAGE_NOTES[s]); }
+function stageDing(s) { ding(1, 0.5); buzz(160); toast(STAGE_NOTES[s]); }
 function showReady(o) {
   document.querySelectorAll('.ready').forEach(x => x.remove());
   ding(3); buzz([300, 120, 300, 120, 500]);
@@ -1130,6 +1149,7 @@ function adminView() {
     h('div', { class: 'topbar' }, h('div', { class: 'logo', svg: LOGO }), h('div', { class: 'grow' }, h('div', { class: 'brand-name display' }, "Chef's corner"), h('div', { class: 'hello' }, 'Craic and Crust kitchen')),
       h('a', { class: 'icon-btn', href: '#', title: 'Back to ordering', 'aria-label': 'Back to ordering', svg: ICON.back })),
     banners(),
+    soundBanner(),
     h('div', { class: 'tabs' }, tabs.map(([k, l]) => h('button', { class: 'tab' + (S.admin.tab === k ? ' on' : ''), onclick: () => { S.admin.tab = k; clearDrafts(); if (k === 'lists') S.admin.optDraft = null; render(); } }, l + (k === 'orders' && pending ? ' (' + pending + ')' : '')))),
     body());
 }
@@ -1176,10 +1196,9 @@ function adminOrders() {
   const sent = all.filter(o => o.status === 'sent').sort((a, b) => a.createdAt - b.createdAt);
   const active = all.filter(o => o.status === 'active').sort((a, b) => a.confirmedAt - b.confirmedAt);
   const recent = all.filter(o => (o.status === 'done' || o.status === 'rejected') && Date.now() - (o.doneAt || o.createdAt) < 36 * 3600e3).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
-  const sound = !!(actx && actx.state === 'running');
   return h('div', null,
-    h('div', { class: 'card row between', style: { marginTop: '10px' } }, h('div', null, h('div', { class: 'li-name' }, sound ? 'Order sounds are on' : 'Order sounds are off'), h('div', { class: 'li-sub' }, 'Keep this page open and you get a ding for every new order.')),
-      h('button', { class: 'btn btn-gold btn-small', onclick: () => { unlockAudio(); setTimeout(() => { ding(1); render(); }, 60); } }, sound ? 'Test' : 'Turn on')),
+    soundOn() && h('div', { class: 'card row between', style: { marginTop: '10px' } }, h('div', null, h('div', { class: 'li-name' }, 'Order sounds are on'), h('div', { class: 'li-sub' }, 'Keep this page open. It dings for a new order and keeps dinging every 30 seconds until you confirm it.')),
+      h('button', { class: 'btn btn-gold btn-small', onclick: () => ding(1) }, 'Test')),
     h('h2', { class: 'display sec-title' }, 'New orders'),
     !sent.length ? h('p', { class: 'muted' }, 'Nothing waiting. Stoke the fire.') : sent.map(o => newOrderCard(o)),
     h('h2', { class: 'display sec-title' }, 'In progress'),
@@ -1421,6 +1440,26 @@ async function sendTest(topic) {
   try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: 'Craic and Crust', message: 'Test alert. If you can read this, orders will reach you.', tags: ['pizza'] }) }); toast('Test sent. Check your phone.'); }
   catch { toast("Couldn't reach ntfy. Check your signal."); }
 }
+async function wipeOrders() {
+  const list = S.admin.orders.slice();
+  if (!list.length) return toast('No orders to wipe');
+  if (!(await askConfirm('Wipe all orders?', 'Deletes all ' + list.length + ' orders for good, even ones in progress. People, savings and the menu stay.', 'Wipe them', true))) return;
+  try { await Promise.all(list.map(o => DB.del('orders', o.id))); toast('Orders wiped'); }
+  catch { toast("Couldn't wipe them all. Try again."); }
+}
+async function resetSavings() {
+  if (!S.users.length) return toast('No one to reset');
+  if (!(await askConfirm("Reset everyone's savings?", 'Puts everyone back to 0 saved and 0 pizzas. Their names and PINs stay.', 'Reset', true))) return;
+  try { await Promise.all(S.users.map(u => DB.update('users', u.id, { savedTotal: 0, pizzaCount: 0 }))); toast('Savings reset'); }
+  catch { toast("Couldn't reset them all. Try again."); }
+}
+async function wipeRatings() {
+  const list = S.admin.ratings.slice();
+  if (!list.length) return toast('No ratings to wipe');
+  if (!(await askConfirm('Wipe all ratings?', 'Deletes all ' + list.length + ' ratings for good.', 'Wipe them', true))) return;
+  try { await Promise.all(list.map(r => DB.del('ratings', r.id))); toast('Ratings wiped'); }
+  catch { toast("Couldn't wipe them all. Try again."); }
+}
 async function changePassword() {
   const p1 = String(draft('pw1', '')), p2 = String(draft('pw2', ''));
   if (p1.length < 3) return toast('Make it at least 3 characters');
@@ -1464,6 +1503,12 @@ function adminSettings() {
       h('div', { class: 'field' }, inp('pw1', '', { type: 'password', placeholder: 'New password' })),
       h('div', { class: 'field' }, inp('pw2', '', { type: 'password', placeholder: 'Same again' })),
       h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '12px' }, onclick: changePassword }, 'Change password')),
+    card(h('div', { class: 'li-name' }, 'Clear out test stuff'),
+      h('div', { class: 'li-sub' }, 'Handy after testing. People and the menu stay as they are.'),
+      h('div', { class: 'stack', style: { marginTop: '12px' } },
+        h('button', { class: 'btn btn-danger btn-small btn-block', onclick: wipeOrders }, 'Wipe all orders'),
+        h('button', { class: 'btn btn-danger btn-small btn-block', onclick: resetSavings }, "Reset everyone's savings"),
+        h('button', { class: 'btn btn-danger btn-small btn-block', onclick: wipeRatings }, 'Wipe all ratings'))),
     h('div', { class: 'btn-row', style: { marginTop: '16px' } },
       h('button', { class: 'btn btn-ghost', onclick: () => { lsDel('cc_admin'); S.admin.authed = false; unsubAdmin.forEach(f => f()); unsubAdmin = []; render(); } }, 'Log out of chef mode'),
       S.mode === 'demo' && h('button', { class: 'btn btn-danger', onclick: async () => { if (await askConfirm('Reset the demo?', 'Wipes all demo orders, people and changes on this device.', 'Reset', true)) DB.reset(); } }, 'Reset demo')),
