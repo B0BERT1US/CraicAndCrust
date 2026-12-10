@@ -1,0 +1,271 @@
+CRAIC AND CRUST - FULL SETUP, STEP BY STEP
+==========================================
+Takes about 20 minutes. Do it on your PC.
+Your app will end up at:  https://b0bert1us.github.io/CraicAndCrust/
+
+
+PART 1 - GET THE FILES READY
+----------------------------
+1. Download the newest craic-and-crust.zip to your PC.
+2. Right click it > Extract All > Extract.
+3. You now have a folder called craic-and-crust with these in it:
+     index.html
+     config.js
+     manifest.webmanifest
+     sw.js
+     icons (a folder with 3 pictures)
+     SETUP-GUIDE.txt (old copy, ignore it)
+
+
+PART 2 - MAKE THE FIREBASE PROJECT (this is the free database)
+-------------------------------------------------------------
+1. Go to  https://console.firebase.google.com  and sign in with
+   your Google account.
+2. Click "Create a project" (might say "Add project" or
+   "Get started").
+3. Project name: CraicAndCrust
+   Tick the terms box if it asks. Click Continue.
+4. If it asks about Gemini or AI help, turn it off. Continue.
+5. Google Analytics: switch it OFF. Click Create project.
+   Wait for it to finish, then click Continue.
+6. You're on the project home page. Click the web button, the
+   round one that looks like </>
+   (If you can't see it: click "+ Add app", then pick the </> one.)
+7. App nickname: Craic and Crust
+   Do NOT tick "Also set up Firebase Hosting".
+   Click Register app.
+8. A box of code appears with  const firebaseConfig = {
+   in it. LEAVE THIS PAGE OPEN, you need it in Part 4.
+   (Or copy that whole box into a blank Notepad for now.)
+9. Click Continue to console.
+
+
+PART 3 - MAKE THE DATABASE
+--------------------------
+1. In the left menu click "Databases & Storage", then "Firestore".
+   (Older layout: "Build", then "Firestore Database".)
+   No menu? Click the three lines at the top left.
+2. Click Create database.
+3. If it asks which edition, pick Standard. Next.
+4. Database ID: leave it as (default).
+   Location: europe-west2 (London). Next.
+   (You can't change the location later.)
+5. Pick "Start in production mode". Click Create.
+   Give it a minute to set up.
+6. Click the "Rules" tab along the top.
+7. Click in the rules box, press Ctrl+A, then Delete.
+   Paste this in instead:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+
+8. Click Publish.
+   It'll warn you the rules are open, and Firebase will email you
+   about it now and again. That's expected with this setup.
+
+
+PART 4 - PUT YOUR FIREBASE DETAILS IN config.js
+-----------------------------------------------
+1. In the craic-and-crust folder, right click config.js >
+   Open with > Notepad.
+2. Go back to the Firebase code box from Part 2. Copy the six lines
+   from apiKey down to appId. (If there's a measurementId line too,
+   it doesn't matter.)
+3. In Notepad, highlight the six empty lines, from
+       apiKey: "",
+   down to
+       appId: ""
+   and paste over them.
+4. It should now look like this, with your own codes in it:
+
+window.CRAIC_CONFIG = {
+  firebase: {
+    apiKey: "AIzaSy...",
+    authDomain: "craicandcrust.firebaseapp.com",
+    projectId: "craicandcrust",
+    storageBucket: "craicandcrust.firebasestorage.app",
+    messagingSenderId: "1234567890",
+    appId: "1:1234567890:web:abc123def456"
+  }
+};
+
+5. File > Save. Close Notepad.
+   (The apiKey isn't a password. It's normal for it to be public.)
+
+Closed the Firebase page by mistake? Click the cog icon at the top
+left > Project settings > scroll down to "Your apps" > tick Config.
+
+
+PART 5 - PUT IT ON GITHUB
+-------------------------
+1. Go to github.com and sign in.
+2. Top right, click + > New repository.
+3. Repository name: CraicAndCrust
+   Set it to Public. Don't tick "Add a README".
+   Click Create repository.
+4. On the next page click the link "uploading an existing file".
+5. Open your craic-and-crust folder. Select index.html, config.js,
+   manifest.webmanifest, sw.js AND the icons folder, and drag them
+   all onto the GitHub page.
+   Drag the icons FOLDER itself, not the pictures inside it.
+6. When they've all uploaded, click Commit changes.
+7. The repo should now show: icons, config.js, index.html,
+   manifest.webmanifest, sw.js.
+
+
+PART 6 - TURN THE WEBSITE ON (GitHub Pages)
+-------------------------------------------
+1. In the repo click Settings (along the top).
+2. In the left menu click Pages.
+3. Under "Build and deployment":
+     Source: Deploy from a branch
+     Branch: main   Folder: / (root)
+   Click Save.
+4. Wait a minute or two and refresh. A box at the top says your
+   site is live at:
+       https://b0bert1us.github.io/CraicAndCrust/
+   Type the capitals exactly like that.
+5. Open it. There should be NO yellow "Demo mode" box.
+   Still there? Wait 5 minutes and refresh. Still there after
+   that? config.js didn't save right, go back over Part 4.
+
+
+PART 7 - SET UP YOUR CHEF SIDE
+------------------------------
+1. On your site, scroll down and click "Chef's login".
+   (Or go straight to  https://b0bert1us.github.io/CraicAndCrust/#admin )
+2. Password: admin   Click Let me in.
+3. Settings tab > Chef password: type a new password twice >
+   Change password. Do this straight away.
+4. Menu tab > Load the starter menu. Your six pizzas appear.
+   Click any pizza to change prices, add a photo, or mark it
+   sold out.
+5. People tab: add yourself (Dylan and a 4-digit PIN).
+   Then add Emma with her own PIN. Remember to tell her it.
+
+
+PART 8 - ORDER ALERTS ON YOUR IPHONE (ntfy)
+-------------------------------------------
+1. App Store: install "ntfy" (free, by Philipp Heckel).
+2. On your site go to Chef's corner > Settings > Phone alerts.
+   Copy the topic in the box. It looks like craicandcrust-k3j9x2ab
+3. In the ntfy app tap +, paste the topic, leave
+   "Use another server" OFF, and tap Subscribe.
+   Allow notifications when it asks.
+4. Back on the site: Settings > Send a test. Your phone should buzz.
+5. Keep that topic to yourself. Anyone with it can see your orders.
+
+
+PART 9 - KEEP CHEF MODE OPEN ON YOUR PC
+---------------------------------------
+1. Open  https://b0bert1us.github.io/CraicAndCrust/#admin  in Chrome
+   and bookmark it.
+2. On the Orders tab, click "Turn on" so it can ding.
+3. Leave it open while you're taking orders. New orders show up by
+   themselves.
+
+
+PART 10 - PUT IT ON YOUR PHONES LIKE AN APP
+-------------------------------------------
+When you open the link on a phone, the app shows a "Make it an app"
+box with these same steps, so Emma can just follow that.
+
+ON AN IPHONE
+1. Open the link in SAFARI.
+   (If you tapped the link in WhatsApp, Messenger or Instagram, it
+   opens inside that app. Tap the compass or "Open in Safari"
+   button first.)
+2. Tap the Share button: the square with the arrow pointing up, at
+   the bottom of the screen.
+   On newer iPhones, tap the ... button at the bottom right first,
+   then Share.
+3. Scroll down the list and tap "Add to Home Screen".
+4. If there's an "Open as Web App" switch, leave it ON.
+5. Tap Add. The pizza icon is now on the home screen.
+6. From now on, open it from the pizza icon, not from Safari.
+   The first time, you'll need to log in again inside the icon.
+
+ON AN ANDROID PHONE
+1. Open the link in Chrome.
+2. Tap "Add to home screen" in the app's box. If there's no box,
+   tap the three dots at the top right > Add to Home screen > Install.
+
+YOU, DYLAN (ordering AND chef mode on your phone)
+1. Add it to your home screen as above and open the pizza icon.
+2. On the name screen, tap "Chef's login" at the bottom and log in
+   with your chef password.
+3. Tap the back arrow at the top right to go back to ordering, tap
+   Dylan and type your PIN.
+4. Now there's a chef hat button at the top of the app. Tap it to
+   jump to Chef's corner any time.
+
+
+PART 11 - EMMA TESTS IT
+-----------------------
+EMMA'S SIDE
+1. Send her the link:  https://b0bert1us.github.io/CraicAndCrust/
+2. She puts it on her home screen (Part 10, or the box in the app).
+3. She opens the pizza icon, taps Emma and types her PIN.
+4. Things for her to try:
+   - a menu pizza with a note, like "no onion" (Emz & D Special, obviously)
+   - Build your own
+   - a dip
+   - "Bring it to me" with where she is
+   - Send order, then watch the tracker
+
+YOUR SIDE, AT THE SAME TIME
+1. Your iPhone should buzz from ntfy with her order.
+2. In Chef's corner, pick a time (try 5 min) and click Confirm and start.
+3. She should get a ding at each stage. Try Next stage to skip ahead.
+4. At the end she gets the big "On its way!" (or "It's ready!") alert.
+5. Click Delivered. She can then rate it, and her savings go up on
+   the leaderboard.
+6. Get her to send a second order and Reject it, so you both see
+   what that looks like.
+
+ASK HER
+- Was anything confusing?
+- Did the dings work? (If her phone's on silent there's no sound,
+  just the message.)
+- Anything she'd want added?
+
+
+PART 12 - EVERYONE ELSE
+-----------------------
+1. Chef's corner > People > add them with a name and a PIN.
+2. Send them the link. The app shows them how to add it to their
+   home screen (same as Part 10).
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+"Can't reach the database"
+   The rules in Part 3 weren't published. Go back and Publish them.
+Still says Demo mode
+   config.js didn't save right, or GitHub hasn't caught up yet.
+   Wait 5 minutes.
+Someone forgot their PIN
+   Chef's corner > People > New PIN.
+You forgot the chef password
+   Firebase > Firestore > Data tab > meta > settings > delete the
+   adminHash line. The password goes back to admin.
+Changing a file later
+   On GitHub click the file > pencil icon > edit > Commit changes.
+   Or Add file > Upload files with the new one. The same name
+   replaces the old one.
+
+
+GOOD TO KNOW
+------------
+- Security is basic. PINs and your password keep honest people out,
+  but someone with the link and a bit of know-how could get at the
+  data. Grand for family. Don't post the link online.
+- The free Firebase plan is way more than you'll ever need for this.
+- The dings and the "it's ready" alert only work while their app
+  is open. Phones don't let web apps buzz in the background.
