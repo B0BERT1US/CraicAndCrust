@@ -1,7 +1,7 @@
 {
-  "name": "Craic and Crust",
+  "name": "Craic & Crust",
   "short_name": "Craic & Crust",
-  "description": "Order pizza from the Craic and Crust kitchen.",
+  "description": "Order pizza from the Craic & Crust kitchen.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Craic and Crust</title>
-<meta name="claude:search" content="A pizza ordering app for the Craic and Crust home pizza kitchen. People pick their name, enter a PIN, choose pizzas, build their own and add dips, then follow the order through prep, oven, quality check and ready like a takeaway tracker. Chef mode confirms orders with a timer, edits the menu and adds people. Dark charcoal and crust-gold look with drawn pizzas.">
-<meta name="description" content="Order pizza from the Craic and Crust kitchen.">
+<title>Craic &amp; Crust</title>
+<meta name="claude:search" content="A pizza ordering app for the Craic &amp; Crust home pizza kitchen. People pick their name, enter a PIN, choose pizzas, build their own and add dips, then follow the order through prep, oven, quality check and ready like a takeaway tracker. Chef mode confirms orders with a timer, edits the menu and adds people. Dark charcoal and crust-gold look with drawn pizzas.">
+<meta name="description" content="Order pizza from the Craic &amp; Crust kitchen.">
 <meta name="theme-color" content="#120e0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Craic and Crust">
+<meta name="apple-mobile-web-app-title" content="Craic &amp; Crust">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -137,6 +137,13 @@ textarea.input{min-height:70px;resize:vertical}
 .chip.on{background:var(--tomato);border-color:var(--tomato2);color:#fff}
 .chip.gold.on{background:var(--crust);border-color:var(--crust2);color:#2a1608}
 .chip .x{margin-left:6px;opacity:.7}
+.chip.out{opacity:.45}
+.chip.out .so{margin-left:6px;font-size:12px;font-weight:600}
+.chip.sold-chip{background:#3a1611;border-color:#a33a2a;color:#ffb3a5;text-decoration:line-through}
+.stepper button:disabled{opacity:.3}
+.out-note{margin-top:4px;color:#ffb3a5;font-size:13px;font-weight:700}
+.special-card.sold{opacity:.55}
+.queue-chip.late-chip{background:#3a1611;border-color:#6d2a20;color:#ffb3a5}
 .addrow{display:flex;gap:8px;margin-top:8px}
 .addrow .input{padding:10px 12px}
 
@@ -248,6 +255,19 @@ textarea.input{min-height:70px;resize:vertical}
 .empty{text-align:center;padding:34px 10px;color:var(--muted)}
 .empty .art{width:110px;height:110px;margin:0 auto 12px;opacity:.85}
 
+/* kitchen open/closed, tonight's special, queue, stats */
+.closed-card{margin-top:12px;border-color:#6d2a20;background:linear-gradient(180deg,#2c1410,#221a16)}
+.kitchen-card.open{border-color:#2f5d33}
+.kitchen-card.closed{border-color:#6d2a20;background:linear-gradient(180deg,#2c1410,#221a16)}
+.special-card{position:relative;text-align:center;cursor:pointer;margin-bottom:12px;padding-top:40px;border-color:#7a5a20;box-shadow:0 0 0 1px rgba(232,168,76,.2),0 12px 34px rgba(232,168,76,.12)}
+.special-card h3{font-size:36px;line-height:1;color:var(--cream)}
+.special-art{width:150px;height:150px;margin:0 auto 12px}
+.special-badge{position:absolute;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.queue-chip{display:inline-block;margin:10px 4px 0;padding:8px 14px;border-radius:999px;background:#1f2a1c;border:1px solid #2f5d33;color:#a9e3a0;font-weight:700}
+.stat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stat-tile{padding:12px}
+.stat-num{font-size:34px;color:var(--crust2);line-height:1.05;margin-top:2px}
+
 /* test bench: ordering and chef side by side on a PC */
 .bench{max-width:1060px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 24px}
 .bench-grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;margin-top:14px}
@@ -262,7 +282,7 @@ textarea.input{min-height:70px;resize:vertical}
 <div id="toast"></div>
 <script type="module">
 /* =========================================================
-   Craic and Crust: pizza ordering for the shed
+   Craic & Crust: pizza ordering for the shed
    One file app. Data lives in Firebase Firestore when
    config.js has your Firebase details, otherwise it runs
    in demo mode with data saved on this device only.
@@ -273,16 +293,14 @@ const SIZES = [9, 12];
 const DEFAULT_OPTIONS = {
   bases: ['Tomato', 'Sweet chilli', 'BBQ'],
   meats: ['Pepperoni', 'Hot & Spicy Pepperoni', 'Salami', 'Chicken', 'Bacon', 'Ham', 'Meatballs'],
-  veg: ['White onion', 'Red onion', 'Green peppers', 'Red peppers', 'Yellow peppers', 'Jalapenos', 'Sweetcorn', 'Black olives', 'Sun-dried tomatoes', 'Sweet red drop peppers', 'Cherry tomatoes', 'Sliced tomato', 'Spinach', 'Rocket'],
+  veg: ['White onion', 'Red onion', 'Red peppers', 'Sliced tomato', 'Jalapenos'],
   extras: ['Fresh basil', 'Olive oil drizzle', 'Chilli flakes', 'Hot honey drizzle'],
   addons: [
     { id: 'hot-honey', name: 'Hot honey on the side', price: 1.00 },
-    { id: 'dip-garlic-herb', name: 'Garlic and herb dip', price: 0.80 },
     { id: 'dip-sweet-chilli', name: 'Sweet chilli dip', price: 0.80 },
-    { id: 'dip-bbq', name: 'BBQ dip', price: 0.80 },
-    { id: 'dip-taco', name: 'Taco dip', price: 0.80 },
-    { id: 'dip-garlic-mayo', name: 'Garlic mayo', price: 0.80 }
+    { id: 'dip-bbq', name: 'BBQ dip', price: 0.80 }
   ],
+  soldOut: [], soldOutAddons: [],
   byo: { base9: 6.50, base12: 9.50, top9: 0.80, top12: 1.20 }
 };
 const STARTER_MENU = [
@@ -293,7 +311,7 @@ const STARTER_MENU = [
   { name: 'The Roman', base: 'Tomato', toppings: ['Salami', 'Meatballs', 'Red onion', 'Sliced tomato'], finish: '', prices: { 9: 9.00, 12: 13.00 } },
   { name: 'Emz & D Special', base: 'BBQ', toppings: ['Meatballs', 'Pepperoni', 'Salami', 'Red onion'], finish: '', prices: { 9: 9.50, 12: 13.50 } }
 ];
-const DEFAULT_SETTINGS = { adminHash: '', ntfyTopic: '', defaultTimer: 10, split: [50, 30, 20], collectFrom: 'the shed' };
+const DEFAULT_SETTINGS = { adminHash: '', ntfyTopic: '', defaultTimer: 10, split: [50, 30, 20], collectFrom: 'the shed', kitchenOpen: true, closedNote: '' };
 const TIMER_CHOICES = [5, 8, 10, 12, 15, 20];
 
 // ---------- helpers ----------
@@ -522,7 +540,7 @@ async function makeFirebase(cfg) {
     mode: 'live',
     watchCol(name, cb, filter, onErr) {
       let q = fs.collection(db, name);
-      if (filter) q = fs.query(q, fs.where(filter.field, '==', filter.value));
+      if (filter) q = fs.query(q, fs.where(filter.field, filter.op || '==', filter.value));
       return fs.onSnapshot(q, snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), e => onErr && onErr(e));
     },
     watchDoc(name, id, cb, onErr) { return fs.onSnapshot(fs.doc(db, name, id), s => cb(s.exists() ? s.data() : null), e => onErr && onErr(e)); },
@@ -549,7 +567,7 @@ function makeDemo() {
     const col = data[l.name] || {};
     if (l.type === 'col') {
       let arr = Object.entries(col).map(([id, d]) => ({ id, ...clone(d) }));
-      if (l.filter) arr = arr.filter(x => x[l.filter.field] === l.filter.value);
+      if (l.filter) arr = arr.filter(x => l.filter.op === 'in' ? l.filter.value.includes(x[l.filter.field]) : x[l.filter.field] === l.filter.value);
       l.cb(arr);
     } else l.cb(col[l.id] ? clone(col[l.id]) : null);
   }, 0);
@@ -580,7 +598,7 @@ const S = {
   admin: { authed: false, tab: 'orders', orders: [], ordersInit: false, seen: new Set(), ratings: [], timers: {}, optDraft: null, drafts: {} }
 };
 let DB = null;
-let unsubMine = null, unsubAdmin = [];
+let unsubMine = null, unsubAdmin = [], unsubQueue = null;
 function emptyBasket(pickup = 'collect', where = '') { return { items: [], addons: {}, pickup, where }; }
 const basketKey = () => 'cc_basket_' + (S.me ? S.me.id : 'none');
 const saveBasket = () => lsSet(basketKey(), S.basket);
@@ -590,8 +608,36 @@ const draft = (k, init) => (k in S.admin.drafts ? S.admin.drafts[k] : init);
 const setDraft = (k, v) => { S.admin.drafts[k] = v; };
 const clearDrafts = () => { S.admin.drafts = {}; };
 const sortedMenu = () => S.menu.slice().sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+const regularMenu = () => sortedMenu().filter(p => !p.special);
+const specialPizza = () => S.menu.find(p => p.special) || null;
 const opts = () => ({ ...DEFAULT_OPTIONS, ...S.options, byo: { ...DEFAULT_OPTIONS.byo, ...(S.options.byo || {}) } });
 const adminHashNow = () => S.settings.adminHash || hashAdmin('admin');
+// ---------- sold out tonight: toppings and dips the chef has run out of ----------
+const norm = s => String(s || '').trim().toLowerCase();
+const soldSet = () => new Set((opts().soldOut || []).map(norm));
+const isOut = name => soldSet().has(norm(name));
+const addonOut = id => (opts().soldOutAddons || []).includes(id);
+function pizzaOut(p) { // the first thing a pizza needs that's run out, or ''
+  const set = soldSet();
+  return [p.base || 'Tomato', ...(p.toppings || [])].find(x => set.has(norm(x))) || '';
+}
+function itemOut(i) { // what's stopping a basket line being ordered now, or ''
+  if (i.kind === 'menu') {
+    const p = S.menu.find(m => m.id === i.pizzaId);
+    if (p && p.available === false) return 'Sold out now';
+    const miss = pizzaOut(i);
+    return miss ? 'Out of ' + miss.toLowerCase() + ' now' : '';
+  }
+  const extras = i.finish ? String(i.finish).split(',').map(s => s.trim()).filter(Boolean) : [];
+  const miss = [i.base, ...(i.toppings || []), ...extras].filter(Boolean).find(isOut);
+  return miss ? 'Out of ' + miss.toLowerCase() + ' now' : '';
+}
+function basketProblem() {
+  const bad = S.basket.items.find(i => itemOut(i));
+  if (bad) return bad.name + ': ' + itemOut(bad).toLowerCase() + '. Take it out of the basket first.';
+  const dip = opts().addons.find(a => (S.basket.addons[a.id] || 0) > 0 && addonOut(a.id));
+  return dip ? dip.name + ' is sold out. Take it off first.' : '';
+}
 
 // ---------- order stages (the Domino's style tracker) ----------
 function stageList(o) {
@@ -632,6 +678,12 @@ function trackerBar(o, compact) {
   });
   return bar;
 }
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+function queueText(o) { // only while it's waiting or in prep: once it's in the oven the queue doesn't matter
+  if (!(o.status === 'sent' || o.status === 'active') || effStage(o).s > 1) return '';
+  const ahead = (S.queue || []).filter(x => x.id !== o.id && (x.status === 'sent' || x.status === 'active') && (Number(x.createdAt) || 0) < (Number(o.createdAt) || 0) && effStage(x).s < 4).length;
+  return ahead ? "You're " + ordinal(ahead + 1) + ' in the queue' : '';
+}
 function etaText(e) {
   if (e.remaining == null) return '';
   const m = Math.ceil(e.remaining / 60000);
@@ -666,11 +718,14 @@ const pointerUp = () => { pointerUntil = Date.now() + 200; };
 document.addEventListener('pointerup', pointerUp, true);
 document.addEventListener('pointercancel', pointerUp, true);
 const tapping = () => Date.now() < pointerUntil;
-const lastStage = new Map();
+const lastStage = new Map(), lastLate = new Map();
 function checkReadyAlerts() {
   if (S.route !== 'customer' || !S.me) return;
   for (const o of S.myOrders) {
     const e = effStage(o);
+    const lm = Number(o.lateMins) || 0, pl = lastLate.get(o.id);
+    lastLate.set(o.id, lm);
+    if (pl != null && lm > pl && o.status === 'active' && e.s < 4) { ding(1, 0.4); buzz(160); toast("Chef's running a wee bit late. About " + (lm - pl) + ' more min.'); }
     const prev = lastStage.get(o.id);
     lastStage.set(o.id, e.s);
     if (prev == null || e.s <= prev) continue;
@@ -723,7 +778,7 @@ function chefNag() {
   if (!S.admin.authed) return;
   timerAlerts();
   const pending = S.admin.orders.filter(o => o.status === 'sent').length;
-  const t = pending ? '(' + pending + ') New order | Craic and Crust' : 'Craic and Crust';
+  const t = pending ? '(' + pending + ') New order | Craic & Crust' : 'Craic & Crust';
   if (document.title !== t) document.title = t;
   if (!pending) { lastNag = Date.now(); return; }
   if (Date.now() - lastNag > 30000) { lastNag = Date.now(); ding(2); buzz([300, 120, 300]); }
@@ -741,7 +796,7 @@ function installCard() {
   if (isStandalone() || lsGet('cc_install_hide', 0) || window.self !== window.top) return null;
   if (!isIOS() && !isAndroid() && !installEvt) return null;
   let body;
-  if (installEvt) body = [h('div', { class: 'li-sub' }, 'Put Craic and Crust on your home screen so it opens like an app.'),
+  if (installEvt) body = [h('div', { class: 'li-sub' }, 'Put Craic & Crust on your home screen so it opens like an app.'),
     h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '10px' }, onclick: async () => { const e = installEvt; installEvt = null; try { e.prompt(); await e.userChoice; } catch {} render(); } }, 'Add to home screen')];
   else if (isIOS()) body = [h('div', { class: 'li-sub' }, '1. Open this link in Safari.'),
     h('div', { class: 'li-sub' }, '2. Tap Share, the square with the arrow. On newer iPhones tap the ... button first.'),
@@ -815,7 +870,7 @@ function customerView() {
 function topBar() {
   return h('div', { class: 'topbar' },
     h('div', { class: 'logo', svg: LOGO }),
-    h('div', { class: 'grow' }, h('div', { class: 'brand-name display' }, 'Craic ', h('span', null, 'and'), ' Crust'), h('div', { class: 'hello' }, 'Bout ye, ' + S.me.name)),
+    h('div', { class: 'grow' }, h('div', { class: 'brand-name display' }, 'Craic ', h('span', null, '&'), ' Crust'), h('div', { class: 'hello' }, 'What about ye, ' + S.me.name)),
     h('button', { class: 'icon-btn' + (myTopic() ? ' on' : ''), title: 'Pizza alerts', 'aria-label': 'Pizza alerts', svg: ICON.bell, onclick: openAlerts }),
     S.admin.authed && h('a', { class: 'icon-btn', href: '#admin', title: "Chef's corner", 'aria-label': "Chef's corner", svg: ICON.chef }),
     h('button', { class: 'icon-btn', title: 'Log out', 'aria-label': 'Log out', svg: ICON.logout, onclick: async () => { if (await askConfirm('Log out?', 'You can log back in with your PIN.', 'Log out')) logout(); } }));
@@ -830,7 +885,7 @@ function bottomNav() {
 function loginView() {
   const users = S.users.slice().sort(byName);
   return h('div', { class: 'wrap nonav' },
-    h('div', { class: 'hero' }, h('div', { class: 'logo', svg: LOGO }), h('h1', { class: 'display' }, 'Craic ', h('span', null, 'and'), h('br'), 'Crust'), h('p', { class: 'muted' }, 'Hand-stretched pizza from the shed. No takeaway prices.')),
+    h('div', { class: 'hero' }, h('div', { class: 'logo', svg: LOGO }), h('h1', { class: 'display' }, 'Craic ', h('span', null, '&'), h('br'), 'Crust'), h('p', { class: 'muted' }, 'Hand-stretched pizza from the shed. No takeaway prices.')),
     banners(),
     installCard(),
     h('h2', { class: 'display sec-title center' }, "Who's ordering?"),
@@ -866,10 +921,15 @@ function login(u) {
 function logout() {
   lsDel('cc_session'); S.me = null; S.myOrders = []; S.basket = emptyBasket();
   if (unsubMine) { unsubMine(); unsubMine = null; }
+  if (unsubQueue) { unsubQueue(); unsubQueue = null; }
+  S.queue = [];
   render();
 }
 function watchMine() {
   if (unsubMine) unsubMine();
+  if (unsubQueue) unsubQueue();
+  // everyone's open orders, only used to work out where you are in the queue (never shown)
+  unsubQueue = DB.watchCol('orders', list => { S.queue = list; }, { field: 'status', op: 'in', value: ['sent', 'active'] }, onDbErr);
   lastStage.clear();
   unsubMine = DB.watchCol('orders', list => {
     S.myOrders = list.sort((a, b) => b.createdAt - a.createdAt);
@@ -887,9 +947,10 @@ function menuView() {
   const me = S.users.find(u => u.id === S.me.id) || S.me;
   const active = S.myOrders.filter(o => o.status === 'sent' || o.status === 'active');
   const lastDone = S.myOrders.find(o => o.status === 'done');
-  const items = sortedMenu();
+  const items = regularMenu(), sp = specialPizza();
   return h('div', null,
     installCard(),
+    closedBanner(),
     h('div', { class: 'card savings', onclick: () => go('board') }, h('div', { class: 'coin' }, '£'),
       h('div', { class: 'grow' }, h('div', { class: 'muted small' }, "You've saved vs the takeaway"), h('div', { class: 'big display' }, money(me.savedTotal || 0))),
       h('span', { class: 'badge gold' }, (me.pizzaCount || 0) + ' pizzas')),
@@ -898,17 +959,30 @@ function menuView() {
       h('div', { class: 'row between' }, h('div', null, h('div', { class: 'display', style: { fontSize: '22px' } }, 'Same again?'), h('div', { class: 'muted small' }, orderSummary(lastDone))),
         h('button', { class: 'btn btn-gold btn-small', onclick: () => orderAgain(lastDone) }, 'Order again'))),
     h('h2', { class: 'display sec-title' }, "Tonight's menu"),
+    sp && sp.available !== false && specialCard(sp),
     !S.menuLoaded ? h('p', { class: 'muted' }, 'Loading the menu...') : !items.length ? h('div', { class: 'empty' }, artFor({ name: 'empty' }), "The menu's not up yet. Give the chef a shout.") :
       h('div', { class: 'menu-list' },
-        items.map(p => h('div', { class: 'card menu-card' + (p.available === false ? ' sold' : ''), onclick: () => p.available === false ? toast("That one's sold out for now") : openItem(p) },
+        items.map(p => { const miss = p.available === false ? '' : pizzaOut(p), sold = p.available === false || !!miss;
+          return h('div', { class: 'card menu-card' + (sold ? ' sold' : ''), onclick: () => sold ? toast(miss ? 'Out of ' + miss.toLowerCase() + ' tonight' : "That one's sold out for now") : openItem(p) },
           artFor(p),
           h('div', { class: 'grow' }, h('h3', { class: 'display' }, p.name), h('div', { class: 'tops' }, toppingsLine(p)), p.finish && h('div', { class: 'finish' }, p.finish),
+            miss && h('div', { class: 'out-note' }, 'Out of ' + miss.toLowerCase() + ' tonight'),
             h('div', { class: 'price-line' }, 'Takeaway price ', h('b', null, '9" ' + money(p.prices?.[9])), ' or ', h('b', null, '12" ' + money(p.prices?.[12])))),
-          p.available === false && h('span', { class: 'badge red' }, 'Sold out'))),
+          sold && h('span', { class: 'badge red' }, 'Sold out')); }),
         h('div', { class: 'card menu-card byo-card', onclick: () => openBYO() },
-          artFor({ name: 'byo', base: 'Tomato', toppings: ['Pepperoni', 'Green peppers', 'Red onion'] }),
+          artFor({ name: 'byo', base: 'Tomato', toppings: ['Pepperoni', 'Red peppers', 'Red onion'] }),
           h('div', { class: 'grow' }, h('h3', { class: 'display' }, 'Build your own'), h('div', { class: 'tops' }, 'Pick your base and pile on whatever you like.'),
             h('div', { class: 'price-line' }, 'Takeaway price from ', h('b', null, money(opts().byo.base9)))))));
+}
+function specialCard(sp) {
+  const miss = pizzaOut(sp);
+  return h('div', { class: 'card special-card' + (miss ? ' sold' : ''), onclick: () => miss ? toast('Out of ' + miss.toLowerCase() + ' tonight') : openItem(sp) },
+    h('span', { class: 'badge gold special-badge' }, "Tonight's special"),
+    artFor(sp, 'art special-art'),
+    h('h3', { class: 'display' }, sp.name),
+    h('div', { class: 'tops' }, toppingsLine(sp)), sp.finish && h('div', { class: 'finish' }, sp.finish),
+    miss && h('div', { class: 'out-note' }, 'Out of ' + miss.toLowerCase() + ' tonight'),
+    h('div', { class: 'price-line' }, 'Takeaway price ', h('b', null, '9" ' + money(sp.prices?.[9])), ' or ', h('b', null, '12" ' + money(sp.prices?.[12]))));
 }
 function activeCard(o) {
   return h('div', { class: 'card active-card', onclick: () => go('tracker', { trackerId: o.id }) },
@@ -920,7 +994,7 @@ function activeCardInner(id) {
   if (!o) return h('div');
   const e = effStage(o), st = stageList(o)[Math.max(0, Math.min(4, e.s))];
   return h('div', null,
-    h('div', { class: 'row between' }, h('span', { class: 'label' }, 'Your order'), h('span', { class: 'muted small' }, e.s >= 4 ? 'Ready now' : (etaText(e) || 'Sent ' + ago(o.createdAt)))),
+    h('div', { class: 'row between' }, h('span', { class: 'label' }, 'Your order'), h('span', { class: 'muted small' }, e.s >= 4 ? 'Ready now' : (queueText(o) || etaText(e) || 'Sent ' + ago(o.createdAt)))),
     h('div', { class: 'display', style: { fontSize: '30px', marginTop: '4px' } }, st.head),
     trackerBar(o, true));
 }
@@ -943,6 +1017,8 @@ function openItem(p) {
       h('div', { class: 'stepper' }, h('button', { onclick: () => { qty = Math.max(1, qty - 1); qn.textContent = qty; upd(); } }, '-'), qn, h('button', { onclick: () => { qty = Math.min(9, qty + 1); qn.textContent = qty; upd(); } }, '+'))),
     h('div', { class: 'field' }, h('label', null, 'Anything to change?'), h('textarea', { class: 'input', placeholder: 'e.g. no onion, well done', oninput: e => { note = e.target.value; } })),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '16px' }, onclick: () => {
+      const cur = S.menu.find(m => m.id === p.id) || p, miss = cur.available === false ? '' : pizzaOut(cur);
+      if (cur.available === false || miss) { toast(miss ? 'Out of ' + miss.toLowerCase() + ' now' : "That one's just sold out"); return; }
       addToBasket({ kind: 'menu', pizzaId: p.id, name: p.name, base: p.base || '', toppings: p.toppings || [], finish: p.finish || '', size, qty, note: note.trim(), price: p.prices?.[size] || 0 });
       closeSheet(); toast(qty + ' x ' + p.name + ' added');
     } }, 'Add to basket'),
@@ -951,7 +1027,7 @@ function openItem(p) {
 function byoPrice(size, count) { const b = opts().byo; return size === 9 ? b.base9 + count * b.top9 : b.base12 + count * b.top12; }
 function openBYO() {
   const o = opts();
-  const st = { size: 12, base: o.bases[0] || 'Tomato', meats: [], veg: [], extras: [], qty: 1, note: '' };
+  const st = { size: 12, base: o.bases.find(b => !isOut(b)) || o.bases[0] || 'Tomato', meats: [], veg: [], extras: [], qty: 1, note: '' };
   const artBox = h('div'), priceEl = h('span'), countEl = h('span');
   const tops = () => [...st.meats, ...st.veg, ...st.extras];
   const upd = () => {
@@ -962,6 +1038,7 @@ function openBYO() {
   const chipGroup = (list, key, single) => {
     const box = h('div', { class: 'chips' });
     const draw = () => box.replaceChildren(...list.map(x => {
+      if (isOut(x)) return h('button', { class: 'chip out', disabled: true }, h('s', null, x), h('span', { class: 'so' }, 'sold out'));
       const on = single ? st[key] === x : st[key].includes(x);
       return h('button', { class: 'chip' + (single ? ' gold' : '') + (on ? ' on' : ''), onclick: () => {
         if (single) st[key] = x; else st[key] = on ? st[key].filter(y => y !== x) : [...st[key], x];
@@ -986,7 +1063,8 @@ function openBYO() {
       h('div', { class: 'stepper' }, h('button', { onclick: () => { st.qty = Math.max(1, st.qty - 1); qn.textContent = st.qty; upd(); } }, '-'), qn, h('button', { onclick: () => { st.qty = Math.min(9, st.qty + 1); qn.textContent = st.qty; upd(); } }, '+'))),
     h('div', { class: 'field' }, h('label', null, 'Anything else?'), h('textarea', { class: 'input', placeholder: 'e.g. extra crispy', oninput: e => { st.note = e.target.value; } })),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '16px' }, onclick: () => {
-      const t = tops();
+      const t = tops(), miss = [st.base, ...t].find(isOut);
+      if (miss) { toast('Out of ' + miss.toLowerCase() + ' now. Pick something else.'); return; }
       addToBasket({ kind: 'byo', pizzaId: 'byo', name: 'Build your own', base: st.base, toppings: [...st.meats, ...st.veg], finish: st.extras.join(', '), size: st.size, qty: st.qty, note: st.note.trim(), price: byoPrice(st.size, t.length) });
       closeSheet(); toast('Your creation is in the basket');
     } }, 'Add to basket'),
@@ -1008,33 +1086,42 @@ function basketView() {
   const o = opts(), b = S.basket;
   if (!b.items.length) return h('div', null, h('h2', { class: 'display sec-title' }, 'Your basket'),
     h('div', { class: 'empty' }, artFor({ name: 'basket-empty', base: 'Tomato', toppings: [] }), 'Nothing in here yet.', h('div', { style: { marginTop: '14px' } }, h('button', { class: 'btn btn-gold', onclick: () => go('menu') }, 'See the menu'))));
+  const prob = basketProblem();
   const whereInput = h('input', { class: 'input', placeholder: 'Where are you? e.g. living room', value: b.where, oninput: e => { b.where = e.target.value; saveBasket(); } });
   return h('div', null,
     h('h2', { class: 'display sec-title' }, 'Your basket'),
-    h('div', { class: 'card' }, b.items.map(i => h('div', { class: 'line-item' },
+    closedBanner(),
+    h('div', { class: 'card', style: { marginTop: '12px' } }, b.items.map(i => h('div', { class: 'line-item' },
       artFor(i),
       h('div', { class: 'grow' }, h('div', { class: 'li-name' }, i.size + '" ' + i.name), itemSub(i) && h('div', { class: 'li-sub' }, itemSub(i)), i.note && h('div', { class: 'li-note' }, '"' + i.note + '"'),
-        h('div', { class: 'li-sub' }, 'Takeaway price ' + money(i.price) + ' each')),
+        h('div', { class: 'li-sub' }, 'Takeaway price ' + money(i.price) + ' each'), itemOut(i) && h('div', { class: 'out-note' }, itemOut(i) + '. Take it out to order.')),
       h('div', { class: 'stepper' },
         h('button', { onclick: () => { if (i.qty <= 1) b.items = b.items.filter(x => x !== i); else i.qty--; saveBasket(); render(); } }, '-'),
         h('span', null, i.qty),
         h('button', { onclick: () => { i.qty = Math.min(9, i.qty + 1); saveBasket(); render(); } }, '+'))))),
     o.addons.length > 0 && h('div', null, h('h2', { class: 'display sec-title' }, 'Hot honey and dips'),
       h('div', { class: 'card' }, o.addons.map(a => {
-        const q = b.addons[a.id] || 0;
-        return h('div', { class: 'row between', style: { padding: '6px 0' } }, h('div', null, h('div', { class: 'li-name' }, a.name), h('div', { class: 'li-sub' }, 'Takeaway price ' + money(a.price))),
-          h('div', { class: 'stepper' }, h('button', { onclick: () => { b.addons[a.id] = Math.max(0, q - 1); saveBasket(); render(); } }, '-'), h('span', null, q), h('button', { onclick: () => { b.addons[a.id] = Math.min(9, q + 1); saveBasket(); render(); } }, '+')));
+        const q = b.addons[a.id] || 0, out = addonOut(a.id);
+        return h('div', { class: 'row between', style: { padding: '6px 0' } }, h('div', null, h('div', { class: 'li-name' }, a.name), out ? h('div', { class: 'out-note' }, q ? 'Sold out. Take it off to order.' : 'Sold out tonight') : h('div', { class: 'li-sub' }, 'Takeaway price ' + money(a.price))),
+          h('div', { class: 'stepper' }, h('button', { onclick: () => { b.addons[a.id] = Math.max(0, q - 1); saveBasket(); render(); } }, '-'), h('span', null, q), h('button', { disabled: out, onclick: () => { b.addons[a.id] = Math.min(9, q + 1); saveBasket(); render(); } }, '+')));
       }))),
     h('h2', { class: 'display sec-title' }, 'How are you getting it?'),
     h('div', { class: 'seg' }, h('button', { class: b.pickup === 'collect' ? 'on' : '', onclick: () => { b.pickup = 'collect'; saveBasket(); render(); } }, "I'll collect it"), h('button', { class: b.pickup === 'bring' ? 'on' : '', onclick: () => { b.pickup = 'bring'; saveBasket(); render(); } }, 'Bring it to me')),
     b.pickup === 'bring' ? h('div', { class: 'field' }, whereInput) : h('p', { class: 'muted small', style: { marginTop: '8px' } }, "You'll get a shout when it's ready to grab from " + collectFrom() + '.'),
     h('div', { class: 'card total-box', style: { marginTop: '18px' } }, h('div', { class: 'would' }, 'A takeaway would have charged you'), h('div', { class: 'amt display' }, money(basketTotal())), h('div', { class: 'free' }, 'Here it costs you nothing')),
-    h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '14px' }, id: 'send-btn', onclick: e => sendOrder(e.currentTarget) }, 'Send order to the chef'),
+    h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '14px' }, id: 'send-btn', disabled: S.settings.kitchenOpen === false || !!prob, onclick: e => sendOrder(e.currentTarget) }, S.settings.kitchenOpen === false ? "Kitchen's closed" : prob ? 'Take out the sold out bits first' : 'Send order to the chef'),
     h('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '10px' }, onclick: async () => { if (await askConfirm('Empty the basket?', 'Everything in it will be removed.', 'Empty it', true)) { S.basket = { items: [], addons: {}, pickup: b.pickup, where: b.where }; saveBasket(); render(); } } }, 'Empty basket'));
+}
+function closedBanner() {
+  if (S.settings.kitchenOpen !== false) return null;
+  return h('div', { class: 'card closed-card' }, h('div', { class: 'display', style: { fontSize: '28px', lineHeight: '1' } }, "Kitchen's shut the night"),
+    h('div', { class: 'li-sub', style: { marginTop: '4px' } }, S.settings.closedNote || 'Have a look at the menu, but orders are off for now.'));
 }
 async function sendOrder(btn) {
   const b = S.basket, o = opts();
   if (!b.items.length) return;
+  if (S.settings.kitchenOpen === false) { toast("Kitchen's closed just now"); return; }
+  const prob = basketProblem(); if (prob) { toast(prob); return; }
   if (b.pickup === 'bring' && !b.where.trim()) { toast('Tell the chef where to bring it'); return; }
   unlockAudio();
   btn.disabled = true; btn.textContent = 'Sending...';
@@ -1076,15 +1163,16 @@ function orderAgain(o) {
   for (const i of o.items || []) {
     if (i.kind === 'byo') {
       const extras = i.finish ? i.finish.split(',').map(s => s.trim()).filter(Boolean) : [];
+      if ([i.base, ...(i.toppings || []), ...extras].filter(Boolean).some(isOut)) { skipped++; continue; }
       S.basket.items.push({ key: newId(), kind: 'byo', pizzaId: 'byo', name: 'Build your own', base: i.base || '', toppings: i.toppings || [], finish: i.finish || '', size: i.size, qty: i.qty, note: i.note || '', price: byoPrice(i.size, (i.toppings || []).length + extras.length) });
       added += i.qty; continue;
     }
     const p = S.menu.find(m => m.id === i.pizzaId) || S.menu.find(m => m.name === i.name);
-    if (!p || p.available === false) { skipped++; continue; }
+    if (!p || p.available === false || pizzaOut(p)) { skipped++; continue; }
     S.basket.items.push({ key: newId(), kind: 'menu', pizzaId: p.id, name: p.name, base: p.base || '', toppings: p.toppings || [], finish: p.finish || '', size: i.size, qty: i.qty, note: i.note || '', price: p.prices?.[i.size] || 0 });
     added += i.qty;
   }
-  for (const a of o.addons || []) if (opts().addons.some(x => x.id === a.id)) S.basket.addons[a.id] = (S.basket.addons[a.id] || 0) + a.qty;
+  for (const a of o.addons || []) if (opts().addons.some(x => x.id === a.id) && !addonOut(a.id)) S.basket.addons[a.id] = (S.basket.addons[a.id] || 0) + a.qty;
   saveBasket();
   if (!added) { toast("Those pizzas aren't on the menu right now"); return; }
   toast(skipped ? 'Added what we could. Some are sold out.' : 'Added to your basket');
@@ -1108,7 +1196,9 @@ function trackerTop(id) {
     head.append(h('div', { class: 'stage display' }, 'Enjoy!'), h('div', { class: 'sub' }, 'Let the chef know how it was.'));
   } else {
     const st = stageList(o)[e.s];
-    head.append(h('div', { class: 'stage display' }, st.head), h('div', { class: 'sub' }, st.sub), etaText(e) && h('div', { class: 'eta' }, etaText(e)));
+    const qt = queueText(o);
+    const late = Number(o.lateMins) > 0 && o.status === 'active' && e.s >= 1 && e.s < 4 ? 'Running about ' + o.lateMins + ' min late' : '';
+    head.append(h('div', { class: 'stage display' }, st.head), h('div', { class: 'sub' }, st.sub), etaText(e) && h('div', { class: 'eta' }, etaText(e)), qt && h('div', { class: 'queue-chip' }, qt), late && h('div', { class: 'queue-chip late-chip' }, late));
   }
   return h('div', null, head, o.status !== 'rejected' && trackerBar(o, false));
 }
@@ -1125,7 +1215,7 @@ function trackerBody(o) {
       h('div', { class: 'row between' }, h('div', { class: 'display', style: { fontSize: '22px' } }, 'Your order'), h('span', { class: 'muted small' }, fmtWhen(o.createdAt))),
       h('div', { style: { marginTop: '8px' } }, (o.items || []).map((i, idx) => h('div', { class: 'line-item' }, artFor(i),
         h('div', { class: 'grow' }, h('div', { class: 'li-name' }, itemTitle(i)), itemSub(i) && h('div', { class: 'li-sub' }, itemSub(i)), i.note && h('div', { class: 'li-note' }, '"' + i.note + '"'),
-          o.status === 'done' && h('div', { style: { marginTop: '6px' } }, starPicker(i.rating || 0, n => rateItem(o, idx, n))))))),
+          o.status === 'done' && h('div', { style: { marginTop: '6px' } }, starPicker(i.rating || 0, n => rateItem(o, idx, n)), i.rating ? commentBox(o, idx) : null))))),
       (o.addons || []).length > 0 && h('div', { class: 'li-sub', style: { marginTop: '12px' } }, 'Extras: ' + o.addons.map(a => a.qty + ' x ' + a.name).join(', ')),
       h('div', { class: 'li-sub', style: { marginTop: '6px' } }, o.pickup === 'bring' ? 'Bringing it to: ' + o.where : 'Collecting it from ' + collectFrom()),
       h('div', { class: 'row between', style: { marginTop: '12px' } }, h('span', { class: 'muted small' }, 'Takeaway price'), h('b', { style: { color: 'var(--crust2)' } }, money(o.total)))),
@@ -1137,13 +1227,32 @@ function starPicker(val, onPick, small) {
   return box;
 }
 async function rateItem(o, idx, n) {
+  o = S.myOrders.find(x => x.id === o.id) || o; // newest copy, so a comment saved a second ago isn't lost
   const items = clone(o.items); items[idx].rating = n;
   try {
     await DB.update('orders', o.id, { items });
     const i = items[idx];
-    await DB.set('ratings', o.id + '_' + idx, { pizzaId: i.pizzaId || '', pizzaName: i.kind === 'byo' ? 'Build your own' : i.name, stars: n, userId: S.me.id, userName: S.me.name, orderId: o.id, at: Date.now() });
-    toast('Thanks! The chef will see that.');
+    await DB.set('ratings', o.id + '_' + idx, { pizzaId: i.pizzaId || '', pizzaName: i.kind === 'byo' ? 'Build your own' : i.name, stars: n, comment: i.comment || '', userId: S.me.id, userName: S.me.name, orderId: o.id, at: Date.now() });
+    toast(i.comment ? 'Thanks! The chef will see that.' : 'Thanks! Add a comment if you like.');
   } catch { toast("Couldn't save that rating"); }
+}
+// once a pizza has stars, a wee box opens for a comment to go with them
+function commentBox(o, idx) {
+  const i = o.items[idx];
+  const ta = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'How was it? (optional)', value: i.comment || '', style: { marginTop: '8px', minHeight: '56px' } });
+  return h('div', null, ta,
+    h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '6px' }, onclick: () => commentItem(o, idx, ta.value) }, i.comment ? 'Update comment' : 'Save comment'));
+}
+async function commentItem(o, idx, text) {
+  o = S.myOrders.find(x => x.id === o.id) || o;
+  const items = clone(o.items);
+  items[idx].comment = String(text || '').trim().slice(0, 300);
+  const i = items[idx];
+  try {
+    await DB.update('orders', o.id, { items });
+    await DB.set('ratings', o.id + '_' + idx, { pizzaId: i.pizzaId || '', pizzaName: i.kind === 'byo' ? 'Build your own' : i.name, stars: Number(i.rating) || 0, comment: i.comment, userId: S.me.id, userName: S.me.name, orderId: o.id, at: Date.now() });
+    toast(i.comment ? 'Thanks! The chef will see that.' : 'Comment removed');
+  } catch { toast("Couldn't save that"); }
 }
 function myTopic() { return S.me ? topicOf(S.me.id) : ''; }
 async function openAlerts() {
@@ -1163,7 +1272,7 @@ async function openAlerts() {
       h('div', { class: 'topic-box' }, topic),
       h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '8px' }, onclick: async () => { try { await navigator.clipboard.writeText(topic); toast('Copied'); } catch { toast('Type it in from above'); } } }, 'Copy it'),
       h('div', { class: 'li-name', style: { marginTop: '14px' } }, '3. Test it'),
-      h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '8px' }, onclick: async () => { toast((await ntfySend(topic, 'Craic and Crust', "Test buzz. You'll get these for your orders.")) ? 'Sent. Check your phone.' : "Couldn't send it. Check your signal."); } }, 'Send me a test')),
+      h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '8px' }, onclick: async () => { toast((await ntfySend(topic, 'Craic & Crust', "Test buzz. You'll get these for your orders.")) ? 'Sent. Check your phone.' : "Couldn't send it. Check your signal."); } }, 'Send me a test')),
     h('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '14px' }, onclick: async () => { try { await DB.update('users', S.me.id, { ntfyTopic: '' }); closeSheet(); toast('Alerts turned off'); } catch { toast("Couldn't turn them off"); } } }, 'Turn alerts off')));
 }
 const STAGE_NOTES = { 1: "Chef's on it. Prep has started.", 2: 'Your pizza is in the oven.', 3: 'Quality check. Nearly there.' };
@@ -1211,11 +1320,11 @@ function boardView() {
 function adminView() {
   if (!S.ready) return loadingView();
   if (!S.admin.authed) return adminLogin();
-  const tabs = [['orders', 'Orders'], ['menu', 'Menu'], ['lists', 'Toppings and dips'], ['people', 'People'], ['ratings', 'Ratings'], ['settings', 'Settings']];
+  const tabs = [['orders', 'Orders'], ['menu', 'Menu'], ['lists', 'Toppings and dips'], ['people', 'People'], ['ratings', 'Ratings'], ['stats', 'Stats'], ['settings', 'Settings']];
   const pending = S.admin.orders.filter(o => o.status === 'sent').length;
-  const body = { orders: adminOrders, menu: adminMenu, lists: adminLists, people: adminPeople, ratings: adminRatings, settings: adminSettings }[S.admin.tab] || adminOrders;
+  const body = { orders: adminOrders, menu: adminMenu, lists: adminLists, people: adminPeople, ratings: adminRatings, stats: adminStats, settings: adminSettings }[S.admin.tab] || adminOrders;
   return h('div', { class: 'wrap nonav' },
-    h('div', { class: 'topbar' }, h('div', { class: 'logo', svg: LOGO }), h('div', { class: 'grow' }, h('div', { class: 'brand-name display' }, "Chef's corner"), h('div', { class: 'hello' }, 'Craic and Crust kitchen')),
+    h('div', { class: 'topbar' }, h('div', { class: 'logo', svg: LOGO }), h('div', { class: 'grow' }, h('div', { class: 'brand-name display' }, "Chef's corner"), h('div', { class: 'hello' }, 'Craic & Crust kitchen')),
       h('a', { class: 'icon-btn', href: '#', title: 'Back to ordering', 'aria-label': 'Back to ordering', svg: ICON.back })),
     banners(),
     soundBanner(),
@@ -1267,15 +1376,30 @@ function adminOrders() {
   const active = all.filter(o => o.status === 'active').sort((a, b) => a.confirmedAt - b.confirmedAt);
   const recent = all.filter(o => (o.status === 'done' || o.status === 'rejected') && Date.now() - (o.doneAt || o.createdAt) < 36 * 3600e3).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   return h('div', null,
+    kitchenCard(),
+    soldOutCard(),
     soundOn() && h('div', { class: 'card row between', style: { marginTop: '10px' } }, h('div', null, h('div', { class: 'li-name' }, 'Order sounds are on'), h('div', { class: 'li-sub' }, 'Keep this page open. It dings for a new order and keeps dinging every 30 seconds until you confirm it.')),
       h('button', { class: 'btn btn-gold btn-small', onclick: () => ding(1) }, 'Test')),
     h('h2', { class: 'display sec-title' }, 'New orders'),
     !sent.length ? h('p', { class: 'muted' }, 'Nothing waiting. Stoke the fire.') : sent.map(o => newOrderCard(o)),
     h('h2', { class: 'display sec-title' }, 'In progress'),
+    cooking().length > 0 && h('button', { class: 'btn btn-ghost btn-block', style: { marginBottom: '12px' }, onclick: runningLate }, 'Running late? Add ' + LATE_MIN + ' min to everything cooking'),
     !active.length ? h('p', { class: 'muted' }, 'Nothing cooking right now.') : active.map(o => activeOrderCard(o)),
     recent.length > 0 && h('h2', { class: 'display sec-title' }, 'Recently done'),
     recent.map(o => h('div', { class: 'card ocard', style: { opacity: .8 } }, h('div', { class: 'row between' }, h('b', null, o.userName), o.status === 'done' ? h('span', { class: 'badge green' }, 'Done ' + fmtTime(o.doneAt || o.createdAt)) : h('span', { class: 'badge red' }, 'Rejected')),
       h('div', { class: 'li-sub', style: { marginTop: '6px' } }, orderSummary(o)))));
+}
+function kitchenCard() {
+  const open = S.settings.kitchenOpen !== false;
+  return h('div', { class: 'card kitchen-card ' + (open ? 'open' : 'closed'), style: { marginTop: '10px' } },
+    h('div', { class: 'row between' },
+      h('div', null, h('div', { class: 'li-name' }, open ? 'Kitchen is open' : 'Kitchen is closed'),
+        h('div', { class: 'li-sub' }, open ? 'Anyone can send an order.' : "Nobody can send an order till you open it.")),
+      h('button', { class: 'switch' + (open ? ' on' : ''), 'aria-label': open ? 'Close the kitchen' : 'Open the kitchen', onclick: () => saveSettings({ kitchenOpen: !open }, open ? 'Kitchen closed' : 'Kitchen open') })),
+    !open && h('div', { class: 'field' }, h('label', null, 'Message for everyone (optional)'),
+      h('div', { class: 'addrow' },
+        h('input', { class: 'input', maxlength: '80', placeholder: 'e.g. Back Friday at 7', value: draft('closedNote', S.settings.closedNote || ''), oninput: e => setDraft('closedNote', e.target.value) }),
+        h('button', { class: 'btn btn-ghost btn-small', onclick: () => saveSettings({ closedNote: String(draft('closedNote', '')).trim().slice(0, 80) }) }, 'Save'))));
 }
 function newOrderCard(o) {
   const T = S.admin.timers;
@@ -1318,12 +1442,68 @@ function adminStageInfo(id) {
   return h('div', null,
     h('div', { class: 'row between' }, h('div', { class: 'who display' }, o.userName), h('span', { class: 'badge ' + (atEnd ? 'green' : 'gold') }, st.label)),
     trackerBar(o, true),
-    h('div', { class: 'muted small', style: { marginTop: '8px' } }, atEnd ? (o.pickup === 'bring' ? 'Ready. Take it to: ' + o.where : 'Ready. Waiting on them to collect it.') : etaText(e) + ' (' + (o.timerMin || '?') + ' min timer)'));
+    h('div', { class: 'muted small', style: { marginTop: '8px' } }, atEnd ? (o.pickup === 'bring' ? 'Ready. Take it to: ' + o.where : 'Ready. Waiting on them to collect it.') : etaText(e) + ' (' + (o.timerMin || '?') + ' min timer' + (Number(o.lateMins) > 0 ? ', +' + o.lateMins + ' late' : '') + ')'));
 }
 async function nextStage(o) {
   const e = effStage(o);
   if (e.s >= 4) { toast("It's ready already. Tap " + (o.pickup === 'bring' ? 'Delivered' : 'Collected') + ' when they have it.'); return; }
   try { await DB.update('orders', o.id, { stage: e.s + 1, stageStartedAt: Date.now(), alerted: e.s + 1 }); alertCustomer(o, e.s + 1); } catch { toast("Couldn't move it on"); }
+}
+// running late: one tap adds LATE_MIN to whatever stage each cooking order is on, so nothing jumps backwards
+const LATE_MIN = 5;
+const cooking = () => S.admin.orders.filter(o => { if (o.status !== 'active') return false; const s = effStage(o).s; return s >= 1 && s <= 3; });
+async function runningLate() {
+  const n = cooking().length;
+  if (!n) { toast('Nothing cooking to be late for'); return; }
+  if (!(await askConfirm('Running late?', 'Adds ' + LATE_MIN + ' minutes to ' + (n === 1 ? 'the order' : 'all ' + n + ' orders') + ' on the go and lets them know.', 'Add ' + LATE_MIN + ' min'))) return;
+  const now = Date.now(); let done = 0;
+  for (const o of cooking()) {
+    const e = effStage(o, now);
+    const durations = (Array.isArray(o.durations) ? o.durations : [0, 0, 0]).map(x => Number(x) || 0);
+    durations[e.s - 1] += LATE_MIN * 60000;
+    try {
+      await DB.update('orders', o.id, { stage: e.s, stageStartedAt: e.at, durations, lateMins: (Number(o.lateMins) || 0) + LATE_MIN, lateAt: now });
+      done++;
+      const topic = topicOf(o.userId);
+      if (topic) ntfySend(topic, 'Running a wee bit late', 'Sorry! About ' + LATE_MIN + ' more minutes. Ready in about ' + Math.ceil((e.remaining + LATE_MIN * 60000) / 60000) + ' min.');
+    } catch {}
+  }
+  toast(done ? 'Added ' + LATE_MIN + ' min. ' + (done === 1 ? "They've" : "Everyone's") + ' been told.' : "Couldn't update the orders");
+}
+// sold out: the chef switches toppings and dips off for the night, and everyone sees it straight away
+function soldOutCard() {
+  const o = opts();
+  const all = [...(o.soldOut || []), ...o.addons.filter(a => addonOut(a.id)).map(a => a.name)];
+  return h('div', { class: 'card sold-card', style: { marginTop: '10px' } },
+    h('div', { class: 'row between', style: { gap: '12px' } },
+      h('div', { class: 'grow' }, h('div', { class: 'li-name' }, all.length ? 'Sold out: ' + all.join(', ') : 'Nothing sold out'),
+        h('div', { class: 'li-sub' }, all.length ? 'Pizzas that need these are greyed out for everyone.' : 'Run out of a topping or dip? Switch it off here.')),
+      h('button', { class: 'btn btn-gold btn-small', onclick: openSoldOut }, 'Change')));
+}
+function openSoldOut() {
+  const o = opts();
+  const groups = [['Bases', o.bases], ['Meat', o.meats], ['Veg', o.veg], ['Extras', o.extras]];
+  const listed = new Set(groups.flatMap(([, l]) => l).map(norm));
+  const others = [...new Set(S.menu.flatMap(p => [p.base, ...(p.toppings || [])]).filter(Boolean))].filter(x => !listed.has(norm(x)));
+  if (others.length) groups.push(['Only on the menu pizzas', others]);
+  const out = new Set((o.soldOut || []).map(norm)), outA = new Set(o.soldOutAddons || []);
+  const save = async () => {
+    const names = [...new Set(groups.flatMap(([, l]) => l).filter(x => out.has(norm(x))))];
+    try { await DB.merge('meta', 'options', { soldOut: names, soldOutAddons: [...outA] }); } catch { toast("Couldn't save that"); }
+  };
+  const body = h('div');
+  const flip = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); draw(); save(); };
+  const draw = () => body.replaceChildren(...[
+    ...groups.filter(([, l]) => l.length).map(([title, l]) => h('div', { class: 'field' }, h('span', { class: 'lbl' }, title),
+      h('div', { class: 'chips' }, l.map(x => h('button', { class: 'chip' + (out.has(norm(x)) ? ' sold-chip' : ''), onclick: () => flip(out, norm(x)) }, x))))),
+    o.addons.length ? h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Hot honey and dips'),
+      h('div', { class: 'chips' }, o.addons.map(a => h('button', { class: 'chip' + (outA.has(a.id) ? ' sold-chip' : ''), onclick: () => flip(outA, a.id) }, a.name)))) : null,
+    (out.size || outA.size) ? h('button', { class: 'btn btn-ghost btn-block', style: { marginTop: '16px' }, onclick: () => { out.clear(); outA.clear(); draw(); save(); } }, 'Everything is back in stock') : null
+  ].filter(Boolean));
+  draw();
+  openSheet(h('div', null, h('h2', { class: 'display' }, 'Sold out'),
+    h('p', { class: 'muted center small', style: { marginTop: '6px' } }, "Tap anything you've run out of, and tap it again when you've got more. Everyone sees it straight away."),
+    body));
 }
 async function finishOrder(o) {
   const e = effStage(o);
@@ -1337,9 +1517,24 @@ async function finishOrder(o) {
 }
 
 // admin: menu
+function specialSection() {
+  const sp = specialPizza();
+  if (!sp) return h('div', { class: 'card', style: { marginTop: '14px' } }, h('div', { class: 'li-name' }, "Tonight's special"),
+    h('div', { class: 'li-sub' }, 'Make a one-off pizza just for tonight. It sits at the top of the menu with its own badge.'),
+    h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '10px' }, onclick: () => openPizzaEditor(null, true) }, "Make tonight's special"));
+  const on = sp.available !== false;
+  return h('div', { class: 'card', style: { marginTop: '14px', borderColor: '#7a5a20' } },
+    h('div', { class: 'row between' }, h('div', { class: 'li-name' }, "Tonight's special"), h('span', { class: 'badge ' + (on ? 'gold' : '') }, on ? 'Showing' : 'Hidden')),
+    h('div', { class: 'list-row' }, artFor(sp),
+      h('div', { class: 'grow', style: { cursor: 'pointer' }, onclick: () => openPizzaEditor(sp) }, h('div', { class: 'li-name' }, sp.name), h('div', { class: 'li-sub' }, '9" ' + money(sp.prices?.[9]) + '  |  12" ' + money(sp.prices?.[12])))),
+    h('div', { class: 'btn-row' },
+      h('button', { class: 'btn btn-ghost btn-small', onclick: () => DB.update('menu', sp.id, { available: !on }).then(() => toast(on ? 'Special hidden' : 'Special is on the menu')).catch(() => toast("Couldn't change it")) }, on ? 'Hide it' : 'Show it'),
+      h('button', { class: 'btn btn-ghost btn-small', onclick: () => openPizzaEditor(sp) }, 'Change it')));
+}
 function adminMenu() {
-  const items = sortedMenu();
+  const items = regularMenu();
   return h('div', null,
+    specialSection(),
     h('div', { class: 'row between', style: { marginTop: '14px' } }, h('h2', { class: 'display sec-title', style: { margin: 0 } }, 'The menu'), h('button', { class: 'btn btn-primary btn-small', onclick: () => openPizzaEditor(null) }, 'Add a pizza')),
     !items.length && h('div', { class: 'card', style: { marginTop: '12px' } }, h('p', null, 'The menu is empty.'), h('p', { class: 'muted small', style: { marginTop: '4px' } }, "Load your six pizzas from the Pizza Builder to start with. You can change them all after."),
       h('button', { class: 'btn btn-gold btn-block', style: { marginTop: '12px' }, onclick: loadStarter }, 'Load the starter menu')),
@@ -1375,10 +1570,10 @@ async function compressImage(file, max = 600, q = 0.72) {
     return c.toDataURL('image/jpeg', q);
   } finally { URL.revokeObjectURL(url); }
 }
-function openPizzaEditor(p) {
+function openPizzaEditor(p, makeSpecial) {
   const o = opts();
   const isNew = !p;
-  const d = p ? clone(p) : { name: '', base: o.bases[0] || 'Tomato', toppings: [], finish: '', prices: { 9: 9, 12: 13 }, available: true, photo: '', sort: S.menu.length ? Math.max(...S.menu.map(m => m.sort ?? 0)) + 1 : 0 };
+  const d = p ? clone(p) : { name: '', base: o.bases[0] || 'Tomato', toppings: [], finish: '', prices: { 9: 9, 12: 13 }, available: true, photo: '', special: !!makeSpecial, sort: S.menu.length ? Math.max(...S.menu.map(m => m.sort ?? 0)) + 1 : 0 };
   delete d.id;
   const artBox = h('div');
   const drawArt = () => artBox.replaceChildren(artFor(d, 'art big'));
@@ -1409,14 +1604,14 @@ function openPizzaEditor(p) {
     h('div', { class: 'field' }, h('label', null, 'Finish (goes on after the oven)'), h('input', { class: 'input', value: d.finish, placeholder: 'e.g. Fresh basil and olive oil', oninput: e => { d.finish = e.target.value; } })),
     h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Takeaway price (what it would cost in a shop)'),
       h('div', { class: 'price-inputs' }, SIZES.map(z => h('div', null, h('div', { class: 'mini' }, z + ' inch (£)'), h('input', { class: 'input', type: 'number', step: '0.10', min: '0', value: String(d.prices?.[z] ?? ''), oninput: e => { d.prices = { ...d.prices, [z]: Math.max(0, parseFloat(e.target.value) || 0) }; } }))))),
-    h('div', { class: 'field row between' }, h('div', null, h('div', { class: 'li-name' }, 'On the menu'), h('div', { class: 'li-sub' }, 'Turn off to show it as sold out')), sw),
+    h('div', { class: 'field row between' }, h('div', null, h('div', { class: 'li-name' }, d.special ? 'Showing on the menu' : 'On the menu'), h('div', { class: 'li-sub' }, d.special ? 'Turn off to hide the special' : 'Turn off to show it as sold out')), sw),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '18px' }, onclick: async e => {
       if (!d.name.trim()) { toast('Give it a name'); return; }
       d.name = d.name.trim(); d.finish = (d.finish || '').trim();
       e.currentTarget.disabled = true;
       try { await DB.set('menu', isNew ? newId() : p.id, d); closeSheet(); toast(isNew ? d.name + ' is on the menu' : 'Saved'); }
       catch (err) { e.currentTarget.disabled = false; toast(String(err && err.message || '').includes('size') ? 'That photo is too big. Try another.' : "Couldn't save it"); }
-    } }, isNew ? 'Add to the menu' : 'Save changes'),
+    } }, isNew ? (d.special ? 'Save the special' : 'Add to the menu') : 'Save changes'),
     !isNew && h('button', { class: 'btn btn-danger btn-block', style: { marginTop: '10px' }, onclick: async () => { if (await askConfirm('Delete ' + p.name + '?', "It'll come off the menu for good.", 'Delete it', true)) { await DB.del('menu', p.id); toast('Deleted'); } } }, 'Delete this pizza')));
 }
 
@@ -1448,7 +1643,7 @@ function adminLists() {
         h('div', null, h('div', { class: 'mini' }, 'Each topping, 9 inch (£)'), num(d.byo, 'top9')), h('div', null, h('div', { class: 'mini' }, 'Each topping, 12 inch (£)'), num(d.byo, 'top12')))),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '16px' }, onclick: async () => {
       d.addons = d.addons.filter(a => a.name.trim()).map(a => ({ ...a, name: a.name.trim() }));
-      try { await DB.set('meta', 'options', clone(d)); toast('Saved'); } catch { toast("Couldn't save"); }
+      try { await DB.set('meta', 'options', { ...clone(d), soldOut: opts().soldOut || [], soldOutAddons: opts().soldOutAddons || [] }); toast('Saved'); } catch { toast("Couldn't save"); }
     } }, 'Save all of this'));
 }
 
@@ -1498,7 +1693,48 @@ function adminRatings() {
       h('div', { class: 'card' }, rows.map(r => h('div', { class: 'list-row' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, r.name), h('div', { class: 'bar' }, h('i', { style: { width: (r.sum / r.n / 5 * 100) + '%' } }))),
         h('div', { class: 'center' }, h('div', { class: 'display', style: { fontSize: '26px', color: 'var(--crust2)' } }, (r.sum / r.n).toFixed(1)), h('div', { class: 'mini' }, r.n + (r.n === 1 ? ' rating' : ' ratings')))))),
     recent.length > 0 && h('h2', { class: 'display sec-title' }, 'Latest'),
-    recent.length > 0 && h('div', { class: 'card' }, recent.map(r => h('div', { class: 'list-row' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, r.pizzaName), h('div', { class: 'li-sub' }, r.userName + ', ' + fmtWhen(r.at || 0))), starPicker(Number(r.stars) || 0, () => {}, true)))));
+    recent.length > 0 && h('div', { class: 'card' }, recent.map(r => h('div', { class: 'list-row' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, r.pizzaName), h('div', { class: 'li-sub' }, r.userName + ', ' + fmtWhen(r.at || 0)), r.comment && h('div', { class: 'li-note' }, '"' + r.comment + '"')), starPicker(Number(r.stars) || 0, () => {}, true)))));
+}
+
+// admin: stats
+function adminStats() {
+  const done = S.admin.orders.filter(o => o.status === 'done');
+  const qtyOf = o => (o.items || []).reduce((n, i) => n + (Number(i.qty) || 0), 0);
+  const sum = (arr, f) => arr.reduce((n, x) => n + f(x), 0);
+  const now = new Date(), monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const month = done.filter(o => (o.doneAt || o.createdAt) >= monthStart);
+  const counts = new Map();
+  for (const o of done) for (const i of o.items || []) { const k = i.kind === 'byo' ? 'Build your own' : i.name; counts.set(k, (counts.get(k) || 0) + (Number(i.qty) || 0)); }
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const max = top.length ? top[0][1] : 1;
+  const by = new Map();
+  for (const r of S.admin.ratings) { if (!r.stars) continue; const k = r.pizzaName || 'Unknown'; const x = by.get(k) || { name: k, sum: 0, n: 0 }; x.sum += Number(r.stars); x.n++; by.set(k, x); }
+  const rated = [...by.values()].sort((a, b) => b.sum / b.n - a.sum / a.n || b.n - a.n).slice(0, 3);
+  const fans = new Map();
+  for (const o of done) fans.set(o.userName || 'Someone', (fans.get(o.userName || 'Someone') || 0) + qtyOf(o));
+  const fan = [...fans.entries()].sort((a, b) => b[1] - a[1])[0];
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], dc = new Array(7).fill(0);
+  for (const o of done) dc[new Date(o.createdAt).getDay()]++;
+  const busiest = days[dc.indexOf(Math.max(...dc))];
+  const tile = (label, value, sub) => h('div', { class: 'card stat-tile' }, h('div', { class: 'mini' }, label), h('div', { class: 'stat-num display' }, value), h('div', { class: 'li-sub' }, sub));
+  const big = v => h('div', { class: 'display', style: { fontSize: '26px', color: 'var(--crust2)' } }, v);
+  return h('div', null,
+    h('h2', { class: 'display sec-title' }, 'How the kitchen is doing'),
+    !done.length ? h('p', { class: 'muted' }, 'Nothing to show yet. Stats fill in once you mark orders collected or delivered.') : [
+      h('div', { class: 'stat-grid' },
+        tile('Pizzas this month', String(sum(month, qtyOf)), month.length + (month.length === 1 ? ' order' : ' orders')),
+        tile('Pizzas all time', String(sum(done, qtyOf)), done.length + (done.length === 1 ? ' order' : ' orders')),
+        tile('Takeaway money saved', money(sum(done, o => Number(o.total) || 0)), 'across everyone'),
+        tile('Busiest night', busiest, 'most orders come in then')),
+      h('h2', { class: 'display sec-title' }, 'Most ordered'),
+      h('div', { class: 'card' }, top.map(([name, n]) => h('div', { class: 'list-row' },
+        h('div', { class: 'grow' }, h('div', { class: 'li-name' }, name), h('div', { class: 'bar' }, h('i', { style: { width: (n / max * 100) + '%' } }))), big(String(n))))),
+      rated.length > 0 && h('h2', { class: 'display sec-title' }, 'Best rated'),
+      rated.length > 0 && h('div', { class: 'card' }, rated.map(r => h('div', { class: 'list-row' },
+        h('div', { class: 'grow' }, h('div', { class: 'li-name' }, r.name), h('div', { class: 'li-sub' }, r.n + (r.n === 1 ? ' rating' : ' ratings'))), big((r.sum / r.n).toFixed(1))))),
+      fan && h('div', { class: 'card', style: { marginTop: '14px' } }, h('div', { class: 'mini' }, 'Biggest fan'),
+        h('div', { class: 'row between' }, h('div', { class: 'li-name', style: { fontSize: '20px' } }, fan[0]), big(fan[1] + (fan[1] === 1 ? ' pizza' : ' pizzas'))))
+    ]);
 }
 
 // admin: settings
@@ -1507,7 +1743,7 @@ async function saveSettings(patch, msg = 'Saved') {
 }
 async function sendTest(topic) {
   if (!topic) return toast('Add a topic first');
-  try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: 'Craic and Crust', message: 'Test alert. If you can read this, orders will reach you.', tags: ['pizza'] }) }); toast('Test sent. Check your phone.'); }
+  try { await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic, title: 'Craic & Crust', message: 'Test alert. If you can read this, orders will reach you.', tags: ['pizza'] }) }); toast('Test sent. Check your phone.'); }
   catch { toast("Couldn't reach ntfy. Check your signal."); }
 }
 async function wipeOrders() {
@@ -1583,7 +1819,7 @@ function adminSettings() {
     h('div', { class: 'btn-row', style: { marginTop: '16px' } },
       h('button', { class: 'btn btn-ghost', onclick: () => { lsDel('cc_admin'); S.admin.authed = false; unsubAdmin.forEach(f => f()); unsubAdmin = []; render(); } }, 'Log out of chef mode'),
       S.mode === 'demo' && h('button', { class: 'btn btn-danger', onclick: async () => { if (await askConfirm('Reset the demo?', 'Wipes all demo orders, people and changes on this device.', 'Reset', true)) DB.reset(); } }, 'Reset demo')),
-    h('p', { class: 'muted small center', style: { marginTop: '14px' } }, (S.mode === 'live' ? 'Live: connected to Firebase' : 'Demo mode') + ' | Craic and Crust'));
+    h('p', { class: 'muted small center', style: { marginTop: '14px' } }, (S.mode === 'live' ? 'Live: connected to Firebase' : 'Demo mode') + ' | Craic & Crust'));
 }
 
 // ---------- boot ----------
