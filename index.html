@@ -48,6 +48,7 @@ h1,h2,h3,p{margin:0}
 .topbar{display:flex;align-items:center;gap:12px;padding:6px 0 4px}
 .logo{width:46px;height:46px;flex:none}
 .logo svg{width:100%;height:100%}
+.logo img{width:100%;height:100%;display:block}
 .brand-name{font-size:30px;line-height:1;color:var(--cream)}
 .brand-name span{color:var(--crust)}
 .hello{font-size:13px;color:var(--muted)}
@@ -504,7 +505,7 @@ function artFor(p, cls = 'art') {
   if (p && typeof p.photo === 'string' && p.photo.startsWith('data:image/')) return h('div', { class: cls }, h('img', { src: p.photo, alt: p.name || 'Pizza' }));
   return h('div', { class: cls, svg: pizzaSVG(p || {}) });
 }
-const LOGO = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#dc9e52"/><circle cx="50" cy="50" r="43" fill="#eab468"/><circle cx="50" cy="50" r="36" fill="#c8442e"/><circle cx="38" cy="40" r="11" fill="#f3dfae"/><circle cx="60" cy="58" r="12" fill="#f3dfae"/><circle cx="62" cy="36" r="8" fill="#f3dfae"/><circle cx="36" cy="62" r="8" fill="#f3dfae"/><circle cx="45" cy="48" r="5" fill="#b52a1e"/><circle cx="64" cy="46" r="5" fill="#b52a1e"/><circle cx="50" cy="66" r="5" fill="#b52a1e"/><circle cx="31" cy="51" r="4" fill="#b52a1e"/><ellipse cx="14" cy="38" rx="3" ry="2" fill="#2a170c"/><ellipse cx="84" cy="62" rx="3.5" ry="2.4" fill="#2a170c"/><ellipse cx="62" cy="9" rx="2.6" ry="1.8" fill="#2a170c"/><ellipse cx="30" cy="88" rx="3" ry="2" fill="#2a170c"/><ellipse cx="88" cy="34" rx="2" ry="1.4" fill="#2a170c"/><path d="M50 13 Q58 0 66 6" fill="none" stroke="#ff7a2f" stroke-width="3" stroke-linecap="round"/></svg>';
+const LOGO = '<img src="logo.png" alt="Craic & Crust" width="360" height="360">'; // the logo picture, kept as a file next to this page
 const ICON = {
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 20h20L12 2z"/><circle cx="11" cy="13" r="1.4"/><circle cx="14" cy="16" r="1.2"/><circle cx="9.5" cy="17" r="1"/></svg>',
   basket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-2 11H5L3 9z"/><path d="M8 9l4-6 4 6"/></svg>',
