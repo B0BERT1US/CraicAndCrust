@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<meta name="cc-version" content="15">
+<meta name="cc-version" content="18">
 <style>
 :root{
   --char:#120e0c; --char2:#1a1411; --card:#221a16; --card2:#2b211b; --line:#3b2c23;
@@ -365,11 +365,6 @@ textarea.input{min-height:70px;resize:vertical}
 .wait{margin-top:14px;color:var(--crust2);font-weight:700}
 
 /* the craic */
-.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:14px}
-.stamp{text-align:center;font-size:11px;line-height:1.2;color:var(--muted);cursor:pointer}
-.stamp .art{width:100%;aspect-ratio:1;height:auto;margin-bottom:5px;filter:grayscale(1) brightness(.34) contrast(.9)}
-.stamp.got{color:var(--cream);font-weight:700}
-.stamp.got .art{filter:drop-shadow(0 0 8px rgba(232,168,76,.45))}
 .game-card{border-color:#6d2a20;background:radial-gradient(240px 160px at 100% 0,rgba(212,65,47,.30),transparent 70%),linear-gradient(180deg,var(--card2),var(--card))}
 .joke-card{cursor:pointer}
 .joke{font-size:17px;font-weight:600;line-height:1.35;margin-top:2px}
@@ -455,6 +450,87 @@ input[type=date].input,input[type=time].input{-webkit-appearance:none;appearance
 .wee-menu .btn{margin-top:14px}
 .chip.stock.not-in{color:var(--muted);border-style:dashed}
 .chip.stock.add-chip{background:transparent;border-color:#4a382c;color:var(--cream)}
+.seg.dough{margin-top:0}
+.one-size{font-size:15px;color:var(--muted)}
+.one-size b{color:var(--crust2);font-size:17px;margin-right:4px}
+
+/* reading the orders: paper tickets with big dark writing. --ot is how big he likes it */
+.ocard .who{font-size:calc(27px*var(--ot,1.2))}
+.ocard .badge{font-size:calc(13px*var(--ot,1.2))}
+.ocard .small,.ocard>.lbl,.ocard .li-sub{font-size:calc(14px*var(--ot,1.2))}
+.ocard .timer-chips .chip{font-size:16px;padding:11px 14px}
+.sizer{display:flex;gap:6px;margin-top:16px}
+.sizer button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:800;line-height:1}
+.sizer button.on{background:var(--crust);border-color:var(--crust2);color:#2a1608}
+.tkt,.overlay.full .sheet{background:#fbf1df;color:#17100c}
+.tkt{margin:12px 0;padding:14px;border-radius:14px;font-size:calc(18px*var(--ot,1.2));line-height:1.28;font-weight:600}
+.tkt .allergy,.bigbody .allergy{font-size:1.06em;line-height:1.18;border-color:#b3261a;margin:0 0 .75em}
+.oitem+.oitem{margin-top:.75em;padding-top:.75em;border-top:2px dashed #cdb48d}
+.ohead{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .5em}
+.osize{flex:none;padding:.16em .34em .08em;border-radius:.22em;background:#17100c;color:#fbf1df;font-size:1.6em;line-height:1}
+.oname{flex:1 1 5em;font-size:1.14em;line-height:1.12;font-weight:800}
+.oqty{background:#b3261a;color:#fff}
+.osize+.osize{margin-left:-.18em}
+.tkt.can{cursor:pointer}
+.al-why{margin-top:.35em;font-size:.86em;font-weight:700;text-transform:none;letter-spacing:0;line-height:1.25}
+.olot+.olot{margin-top:.6em}
+.owho{margin-top:.5em;font-weight:800;color:#8a3a12}
+.opills{display:flex;flex-wrap:wrap;align-items:center;gap:.34em;margin-top:.5em}
+.opill{padding:.13em .5em;border-radius:.45em;border:2px solid #dcc8a4;background:#fff}
+.opill.base{border-color:#17100c}
+.opill.more{background:#f5c264;border-color:#c98a1d}
+.olbl{font-size:.74em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6d5442}
+.opills .olbl{flex:1 0 100%}
+.tkt .li-off.big,.bigbody .li-off.big{display:block;margin-top:.5em;padding:.26em .55em;border-radius:.4em;background:#ffdcd4;border:2px solid #b3261a;color:#96180c;font-size:1em;font-weight:800;line-height:1.2}
+.onote{margin-top:.55em;padding:.3em .6em;border-left:.24em solid #d98a1f;background:#fff8e4;font-style:italic}
+.odip{margin-top:.2em}
+.opick{margin-top:.75em;padding-top:.6em;border-top:2px dashed #cdb48d;font-weight:800;color:#8a3a12}
+.obig{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:.7em;padding:12px;border-radius:12px;background:#17100c;color:#fbf1df;font-size:18px;font-weight:700}
+.obig i{line-height:0}
+.obig svg{width:20px;height:20px}
+
+/* one order, full screen */
+.overlay.full .sheet{max-width:760px;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;padding:0}
+.overlay.full .grab{display:none}
+.overlay.full .sheet-top{top:calc(env(safe-area-inset-top) + 13px);margin-right:20px}
+.bigin{min-height:100%;display:flex;flex-direction:column}
+.bighead,.bigfoot{position:sticky;z-index:6;background:#17100c;color:var(--cream)}
+.bighead{top:0;display:flex;align-items:center;gap:11px;padding:calc(env(safe-area-inset-top) + 11px) 70px 11px 14px}
+.bighead .icon-btn{width:46px;height:46px;background:#33271f;border-color:#5a4334}
+.bighead .next svg{transform:rotate(180deg)}
+.bighead .grow{min-width:0}
+.bigwho{font-size:38px;line-height:1;overflow-wrap:anywhere}
+.bigsays{font-size:15px;font-weight:600;color:var(--crust2);line-height:1.25}
+.bigbody{flex:1;padding:12px 18px 26px;font-size:calc(23px*var(--ot,1.2));line-height:1.22;font-weight:700}
+.bigtop{margin-bottom:12px}
+.bigcount{font-size:18px;font-weight:800;color:#6d5442;line-height:1.25}
+.bigbody .sizer{margin-top:0}
+.bigbody .sizer button{background:#fff;border-color:#dcc8a4;color:#6d5442}
+.bigbody .sizer button.on{background:#17100c;border-color:#17100c;color:#fbf1df}
+.bigbody .olot{margin-top:.35em}
+.bigbody .olot+.olot{margin-top:.9em}
+.bigbody .olot .olbl{margin-top:.85em}
+.brow{display:flex;align-items:center;gap:.5em;width:100%;padding:.36em .2em;border-bottom:2px solid #ead9b9;color:inherit;font-weight:700;text-align:left;line-height:1.15}
+.brow i{flex:none;width:1.1em;height:1.1em;border:3px solid #17100c;border-radius:.26em;background:#fff;color:transparent;line-height:0}
+.brow.more{background:#f9d48c}
+.brow.done{color:#a08c74;text-decoration:line-through}
+.brow.done i{background:#2f7d32;border-color:#2f7d32;color:#fff}
+.bigbody:has(.brow.done) .bighint{display:none}
+.bighint{margin-top:.9em;font-size:16px;font-weight:600;color:#6d5442}
+.bigfoot{bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+.bigfoot .btn{font-size:21px;padding:17px}
+.biggone{margin:auto 0;padding:80px 22px;text-align:center}
+.biggone .btn{margin-top:14px;font-size:19px}
+
+/* the tagline */
+.strap{color:var(--crust2);font-weight:700}
+.hero .strap{margin-top:10px;font-size:21px}
+.hero .strap+.muted{margin-top:4px}
+.shed-card{position:relative}
+.on-shed{position:absolute;left:16px;top:13px;font-size:17px;text-shadow:0 1px 6px #05070d,0 0 2px #05070d;pointer-events:none}
+
+/* why it's build your own */
+.in-line{margin:2px 0 14px;font-size:16.5px;line-height:1.45;color:#ead9c3}
 </style>
 <script src="config.js"></script>
 </head>
@@ -475,13 +551,15 @@ const DEFAULT_OPTIONS = {
   bases: ['Tomato', 'Sweet chilli', 'BBQ'],
   meats: ['Pepperoni', 'Hot & Spicy Pepperoni', 'Salami', 'Chicken', 'Bacon', 'Ham', 'Meatballs'],
   veg: ['White onion', 'Red onion', 'Red peppers', 'Sliced tomato', 'Jalapenos'],
-  extras: ['Fresh basil', 'Olive oil drizzle', 'Chilli flakes', 'Hot honey drizzle'],
+  extras: ['Fresh basil', 'Olive oil drizzle', 'Chilli flakes', 'Hot honey drizzle', 'Garlic mayo drizzle'],
   addons: [
+    { id: 'dip-garlic-mayo', name: 'Homemade garlic mayo', price: 0.80 },
+    { id: 'dip-taco', name: 'Taco dip', price: 0.80 },
     { id: 'hot-honey', name: 'Hot honey on the side', price: 1.00 },
     { id: 'dip-sweet-chilli', name: 'Sweet chilli dip', price: 0.80 },
     { id: 'dip-bbq', name: 'BBQ dip', price: 0.80 }
   ],
-  soldOut: [], soldOutAddons: [],
+  soldOut: [], soldOutAddons: [], sizes: [9, 12],
   byo: { base9: 6.50, base12: 9.50, top9: 0.80, top12: 1.20 }
 };
 const STARTER_MENU = [
@@ -538,7 +616,7 @@ function fmtWhen(ms) {
   return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + fmtTime(ms);
 }
 // ---------- the name, all in the one place ----------
-const NAME = 'Craic & Crust';
+const NAME = 'Craic & Crust', STRAP = 'Good craic. Better crust.', IN_LINE = "We don't always have everything, so it's always build your own with what we have. If it's not on the list, it's not in.";
 const brand = () => ['Craic ', h('span', null, '&'), ' Crust'];
 // dates the way you'd say them
 const clock = ms => { const d = new Date(ms), hr = d.getHours() % 12 || 12, m = d.getMinutes(); return hr + (m ? ':' + String(m).padStart(2, '0') : '') + (d.getHours() < 12 ? 'am' : 'pm'); };
@@ -892,6 +970,7 @@ const makePizza = () => {
   };
   function kindOf(name) {
     const n = String(name || '').toLowerCase(), has = (...w) => w.some(x => n.includes(x));
+    if (has('mayo')) return 'mayo';
     if (has('pesto')) return has('red', 'tomato') ? 'redpesto' : 'pestodots';
     if (has('honey')) return 'honey';
     if (has('olive oil') || n === 'oil' || has('drizzle')) return 'oil';
@@ -927,7 +1006,7 @@ const makePizza = () => {
     if (has('rocket')) return 'rocket';
     return 'generic';
   }
-  const DRESSING = new Set(['honey', 'oil', 'flakes', 'pestodots', 'redpesto']); // drizzled or scattered, not placed one by one
+  const DRESSING = new Set(['honey', 'oil', 'flakes', 'pestodots', 'redpesto', 'mayo']); // drizzled or scattered, not placed one by one
 
   const spriteCache = new Map(), VARS = 4;
   function sprite(kind, v, U) { // one bit of topping, painted once per size
@@ -1025,6 +1104,14 @@ const makePizza = () => {
       }
       return;
     }
+    if (d.k === 'mayo') { // a zig-zag out of a squeezy bottle, with the herbs showing
+      const P = [], N = 260, turn = -0.62 + rnd() * 0.5, ca = Math.cos(turn), sa = Math.sin(turn);
+      for (let i = 0; i <= N; i++) { const f = i / N, y = -62 + 124 * f + (vn(i * 0.05 + d.seed, 9) - 0.5) * 5, w = Math.sqrt(Math.max(0, 72 * 72 - y * y)) * (0.86 + 0.12 * vn(i * 0.04 + d.seed, 5)), x = -w * Math.cos(f * Math.PI * 8.5); P.push([x * ca - y * sa, x * sa + y * ca, 1.55 + 0.75 * vn(i * 0.11 + d.seed, 4)]); }
+      const lim = Math.max(2, Math.floor(P.length * upTo)), go = (dx, dy, wm, style) => { g.strokeStyle = style; for (let i = 1; i < lim; i++) { g.lineWidth = P[i][2] * wm * U; g.beginPath(); g.moveTo((P[i - 1][0] + dx) * U, (P[i - 1][1] + dy) * U); g.lineTo((P[i][0] + dx) * U, (P[i][1] + dy) * U); g.stroke(); } };
+      g.save(); g.lineCap = g.lineJoin = 'round'; go(0.9, 1.4, 2.1, 'rgba(70,24,4,.13)'); go(0.2, 0.35, 2.0, '#cfc39c'); go(0, 0, 1.75, '#f0ead2'); go(-0.35, -0.45, 0.7, '#fffdf4');
+      for (let i = 2; i < lim; i++) if (rnd() > 0.5) { const [x, y, w] = P[i]; g.fillStyle = rnd() > 0.4 ? 'rgba(78,98,46,.85)' : 'rgba(44,60,34,.8)'; g.beginPath(); g.ellipse((x + (rnd() - 0.5) * w * 1.3) * U, (y + (rnd() - 0.5) * w * 1.3) * U, 0.42 * U, 0.24 * U, rnd() * 3.14, 0, 6.283); g.fill(); }
+      g.restore(); return;
+    }
     const P = []; let hx = -52, hy = -34, ha = 0.5; // hot honey: a loose drizzle that wanders and thins out
     for (let i = 0; i < 170; i++) {
       const row = Math.floor(i / 28), dir = row % 2 ? -1 : 1, tx = dir * 66, ty = -46 + row * 19 + (rnd() - 0.5) * 8;
@@ -1074,6 +1161,7 @@ const makePizza = () => {
     if (f.includes('oil')) out.push('Olive oil');
     if (f.includes('chilli flake')) out.push('Chilli flakes');
     if (f.includes('honey') && !f.includes('side')) out.push('Hot honey');
+    if (/mayo(?!.*side)/.test(f)) out.push('Garlic mayo');
     for (const x of pesto) out.push(/red|tomato/.test(x) ? 'Red pesto' : 'Green pesto');
     return out;
   }
@@ -1660,7 +1748,18 @@ const listOut = (l, and = 'and') => l.length > 1 ? l.slice(0, -1).join(', ') + '
 const bits = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
 const capital = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 // the reduced menu: the set pizzas come off and people can only build their own, out of what the chef has ticked
-const byoOnly = () => S.settings.byoOnly === true;
+// 30 Dec 2026: the set pizzas are off for good, so it's always build your own. They're all still saved. This is the one thing that hides them.
+const SET_MENU = false;
+const byoOnly = () => !SET_MENU || S.settings.byoOnly === true;
+// permanent: it's the normal menu now, and opening the kitchen asks what's in first
+const forGood = () => !SET_MENU || (byoOnly() && S.settings.byoAsk === true);
+const byoWord = () => forGood() ? "It's all build your own now" : "It's only build your own just now";
+// what size of dough balls the chef has: 9 inch, 12 inch or both
+const sizesIn = () => { const l = (opts().sizes || []).map(Number), s = SIZES.filter(z => l.includes(z)); return s.length ? s : SIZES; };
+const sizeOut = z => !sizesIn().includes(Number(z));
+const topSize = () => sizesIn()[sizesIn().length - 1];
+const pricesLine = p => sizesIn().flatMap((z, i) => [i ? ' or ' : '', h('b', null, z + '" ' + money(p.prices?.[z]))]);
+const fromPrice = get => ['from ', h('b', null, money(get(sizesIn()[0]))), sizesIn().length > 1 ? '' : ' for a ' + sizesIn()[0] + ' inch'];
 // orders for a planned night can have anything on the menu, unless the chef said it's only what's in now
 const anythingGoes = () => !byoOnly() && S.route === 'customer' && orderWhen().pick === 'night' && !(night() && night().onlyIn);
 const soldSet = () => new Set(anythingGoes() ? [] : (opts().soldOut || []).map(norm));
@@ -1678,7 +1777,7 @@ function cantMake(p) { // why it's off, or ''
   if (isOut(p.base || 'Tomato')) return low(p.base || 'Tomato') + ' base';
   const t = p.toppings || [], gone = t.filter(isOut); return t.length && t.length - gone.length < t.length / 2 ? listOut(gone.map(low)) : '';
 }
-const whyNot = p => p.available === false ? "That one's sold out for now" : byoOnly() ? "It's only build your own just now" : 'Out of ' + cantMake(p) + ' tonight';
+const whyNot = p => p.available === false ? "That one's sold out for now" : byoOnly() ? byoWord() : 'Out of ' + cantMake(p) + ' tonight';
 // a menu pizza the way they want it: some things taken off, some things added on
 function takeOff(p, list) {
   const off = (list || []).map(norm), parts = finishParts(p), kept = parts.filter(f => !off.includes(norm(f.label)));
@@ -1691,7 +1790,7 @@ function dress(p, off, extra = []) {
 }
 const menuPrice = (p, size, extra = []) => Math.round(((p.prices?.[size] || 0) + extra.length * (opts().byo['top' + size] || 0)) * 100) / 100;
 const noLine = l => l && l.length ? 'No ' + l.map(plain).join(', no ') : '';
-const offLine = i => i.kind === 'half' ? (i.halves || []).map(x => noLine(x.without) && noLine(x.without) + ' on the ' + x.name + ' half').filter(Boolean).join('. ') : noLine(i.without);
+const offLine = i => i.kind === 'half' ? (i.halves || []).map(x => noLine(x.without) && noLine(x.without) + ' on the ' + x.name.replace(/^the /i, '') + ' half').filter(Boolean).join('. ') : noLine(i.without);
 const addLine = i => (i.extra || []).length ? 'Added: ' + i.extra.map(low).join(', ') : '';
 // two pizzas in one. The dearer half sets the price, same as a takeaway would.
 const halfMenu = () => [specialPizza(), ...regularMenu()].filter(p => p && !cantMake(p));
@@ -1701,25 +1800,26 @@ function halfLine(a, b, o, offA = [], offB = []) {
 }
 // the same line made from what's in now, with anything that's run out left off. null if it can't be done.
 function again(i) {
-  const as = { size: i.size, qty: i.qty, note: i.note || '' }, find = x => S.menu.find(m => m.id === x.pizzaId) || S.menu.find(m => m.name === x.name);
+  const as = { size: sizeOut(i.size) ? topSize() : i.size, qty: i.qty, note: i.note || '' }, find = x => S.menu.find(m => m.id === x.pizzaId) || S.menu.find(m => m.name === x.name);
   if (i.kind === 'byo') {
     const t = (i.toppings || []).filter(x => !isOut(x)), f = bits(i.finish).filter(x => !partOut(x));
     if (isOut(i.base || 'Tomato') || (!t.length && (i.toppings || []).length)) return null;
-    return { kind: 'byo', pizzaId: 'byo', name: 'Build your own', base: i.base || 'Tomato', toppings: t, finish: f.join(', '), ...as, price: byoPrice(i.size, t.length + f.length) };
+    return { kind: 'byo', pizzaId: 'byo', name: 'Build your own', base: i.base || 'Tomato', toppings: t, finish: f.join(', '), ...as, price: byoPrice(as.size, t.length + f.length) };
   }
   if (i.kind === 'half') { const [a, b] = i.halves || [], pa = a && find(a), pb = b && find(b); return pa && pb && !cantMake(pa) && !cantMake(pb) ? halfLine(pa, pb, as, a.without, b.without) : null; }
   const p = find(i); if (!p || cantMake(p)) return null;
-  const extra = (i.extra || []).filter(x => !isOut(x)); return { kind: 'menu', pizzaId: p.id, name: p.name, ...dress(p, [...(i.without || []), ...shortOf(p)], extra), ...as, price: menuPrice(p, i.size, extra) };
+  const extra = (i.extra || []).filter(x => !isOut(x)); return { kind: 'menu', pizzaId: p.id, name: p.name, ...dress(p, [...(i.without || []), ...shortOf(p)], extra), ...as, price: menuPrice(p, as.size, extra) };
 }
 const lineShort = i => i.kind === 'half' ? [...new Set((i.halves || []).flatMap(lineShort))] : [...(isOut(i.base || 'Tomato') ? [(i.base || 'Tomato') + ' base'] : []), ...(i.toppings || []).filter(isOut), ...(i.kind === 'byo' ? bits(i.finish) : finishParts(i).map(f => f.label)).filter(partOut)];
 function itemOut(i) { // what's stopping a basket line being ordered now, or ''
-  if (byoOnly() && i.kind !== 'byo') return 'Only build your own just now';
+  if (byoOnly() && i.kind !== 'byo') return forGood() ? "It's all build your own now" : 'Only build your own just now';
   if ((i.kind === 'half' ? i.halves || [] : i.kind === 'menu' ? [i] : []).some(x => (S.menu.find(m => m.id === x.pizzaId) || {}).available === false)) return 'Sold out now';
-  const miss = lineShort(i); return miss.length ? 'Out of ' + listOut(miss.map(plain)) + ' now' : '';
+  const miss = lineShort(i); return [miss.length ? 'Out of ' + listOut(miss.map(plain)) + ' now' : '', sizeOut(i.size) ? 'No ' + i.size + ' inch dough now' : ''].filter(Boolean).join('. ');
 }
+const fixWord = i => [lineShort(i).length && 'Leave it off', sizeOut(i.size) && 'Make it ' + topSize() + ' inch'].filter(Boolean).join(' and ').replace(/ and M/, ' and m'); // what the button in the basket says
 function basketProblem() {
   const bad = S.basket.items.find(i => itemOut(i));
-  if (bad) return bad.name + ': ' + itemOut(bad).replace(/^./, c => c.toLowerCase()) + (again(bad) ? '. Tap Leave it off, or take the pizza out.' : '. Take it out of the basket first.');
+  if (bad) return bad.name + ': ' + itemOut(bad).replace(/^./, c => c.toLowerCase()) + (again(bad) ? '. Tap ' + fixWord(bad) + ', or take the pizza out.' : '. Take it out of the basket first.');
   const dip = opts().addons.find(a => (S.basket.addons[a.id] || 0) > 0 && addonOut(a.id));
   return dip ? dip.name + ' is sold out. Take it off first.' : '';
 }
@@ -1733,6 +1833,20 @@ const orderAllergy = o => [...new Map([o.allergy, (S.users.find(u => u.id === o.
 const NUTS = /\b(pea|wal|hazel)?nuts?\b|cashew|almond|pistachio/i;
 const hasPesto = i => [i.base, i.finish, ...(i.toppings || []), ...(i.halves || []).map(hasPesto)].some(x => x === true || /pesto/i.test(x || ''));
 const nutRisk = (items, allergy) => NUTS.test(hasAllergy(allergy)) && (items || []).some(hasPesto);
+// what's in the homemade garlic mayo: shop mayo (egg, mustard), soured cream (milk) and garlic puree (sulphites)
+const MAYO_HAS = [['egg', /\beggs?\b/i], ['milk', /\bmilk\b|dairy|lactose/i], ['mustard', /mustard/i], ['sulphites', /sul(?:ph|f)ite/i]], GMAYO = /garlic\s*(?:mayo|dip)/i;
+const usesMayo = i => [i.finish, ...(i.toppings || []), ...(i.extra || []), ...(i.halves || []).map(usesMayo)].some(x => x === true || GMAYO.test(x || ''));
+// anything on the order they need to know about: [what they're told, what the chef's told]
+function allergyRisks(items, dips, allergy) {
+  const al = hasAllergy(allergy), out = []; if (!al) return out;
+  if (nutRisk(items, al)) out.push(["There's pesto on this, and pesto usually has nuts in it.", "There's pesto on this one, so check the jar"]);
+  if ((dips || []).some(d => GMAYO.test(d)) || (items || []).some(usesMayo)) { const m = MAYO_HAS.filter(([, re]) => re.test(al)).map(([n]) => n), nuts = NUTS.test(al);
+    if (m.length) out.push(["The garlic mayo has " + listOut(m) + " in it.", 'The garlic mayo has ' + listOut(m) + ' in it']);
+    if (nuts) out.push(['The garlic in the garlic mayo comes from a place that uses nuts.', 'The garlic puree in the garlic mayo is made where they use nuts']); }
+  if ((dips || []).some(d => /taco/i.test(d))) out.push(["Check with the chef what's in the taco dip.", "There's taco dip with this one, so check the bottle"]);
+  return out;
+}
+const dipNames = b => opts().addons.filter(a => (b.addons[a.id] || 0) > 0).map(a => a.name);
 async function setAllergy(u, v) {
   try { await soon(DB.update('users', u.id, { allergy: v })); } catch { toast("Couldn't save that. Check your signal."); return false; }
   u.allergy = v; if (S.me && S.me.id === u.id) S.me.allergy = v; render(); return true;
@@ -1757,7 +1871,8 @@ function allergyCard() { // in the basket. They only get asked the once.
   const u = meNow(), has = hasAllergy(u.allergy);
   if (!String(u.allergy || '').trim()) return h('div', { class: 'card ask-card' }, h('div', { class: 'li-name' }, 'Any allergies?'), h('div', { class: 'li-sub' }, 'Tell the chef once and it goes on every order.'),
     h('div', { class: 'btn-row' }, h('button', { class: 'btn btn-ghost btn-small', onclick: () => setAllergy(u, 'None') }, 'No, none'), h('button', { class: 'btn btn-gold btn-small', onclick: () => openAllergies(u) }, 'Yes, add them')));
-  return h('div', null, nutRisk(S.basket.items, u.allergy) && h('div', { class: 'allergy small' }, "There's pesto on this, and pesto usually has nuts in it. Talk to the chef before you send it."),
+  const risk = allergyRisks(S.basket.items, dipNames(S.basket), u.allergy);
+  return h('div', null, risk.length > 0 && h('div', { class: 'allergy small' }, risk.map(r => r[0]).join(' ') + (risk.length === 1 && /^Check with/.test(risk[0][0]) ? '' : ' Talk to the chef before you send it.')),
     h('div', { class: 'card ask-card row between' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, has ? 'Allergies: ' + low(has) : 'No allergies'), has && h('div', { class: 'li-sub' }, 'This goes to the chef with your order.')), h('button', { class: 'btn btn-ghost btn-small', onclick: () => openAllergies(u) }, 'Change')));
 }
 
@@ -2152,7 +2267,7 @@ function render() {
   liveReg.clear();
   const y = window.scrollY, bar = appEl.querySelector('.tabs'), bx = bar ? bar.scrollLeft : 0;
   appEl.replaceChildren(S.route === 'admin' ? adminView() : S.route === 'bench' ? benchView() : customerView());
-  window.scrollTo(0, y); navSync();
+  window.scrollTo(0, y); navSync(); if (bigPage) bigPage.draw();
   const nb = appEl.querySelector('.tabs'), on = nb && nb.querySelector('.on'); // keep the chef's tabs where they were, and bring a newly picked one into view
   if (nb) { nb.scrollLeft = bx; if (S.admin.tabSeen !== S.admin.tab) { S.admin.tabSeen = S.admin.tab; if (on) nb.scrollLeft = on.offsetLeft - nb.offsetLeft - (nb.clientWidth - on.offsetWidth) / 2; } }
 }
@@ -2215,7 +2330,7 @@ function avatar(name, cls = '') { return h('span', { class: 'face ' + cls, style
 function loginView() {
   const users = S.users.slice().sort(byName);
   return h('div', { class: 'wrap nonav' },
-    h('div', { class: 'hero' }, h('div', { class: 'login-shed' }, shedScene('login')), h('div', { class: 'logo', svg: LOGO }), h('h1', { class: 'display' }, brand(true)), h('p', { class: 'muted' }, 'Hand-stretched pizza from the shed. No takeaway prices.')),
+    h('div', { class: 'hero' }, h('div', { class: 'login-shed' }, shedScene('login')), h('div', { class: 'logo', svg: LOGO }), h('h1', { class: 'display' }, brand(true)), h('p', { class: 'strap' }, STRAP), h('p', { class: 'muted' }, 'Hand-stretched pizza from the shed. No takeaway prices.')),
     banners(),
     installCard(),
     h('h2', { class: 'display sec-title center' }, "Who's ordering?"),
@@ -2301,7 +2416,7 @@ function homeCard() {
     ins.length > 0 && h('div', { class: 'row whos-in' }, h('span', { class: 'faces' }, ins.slice(0, 6).map(x => avatar(x, 'mini-face'))), h('span', { class: 'li-sub' }, whosIn(ins))),
     can && h('button', { class: 'btn btn-gold btn-block', style: { marginTop: '12px' }, onclick: () => { S.basket.when = 'night'; saveBasket(); const m = document.getElementById('menu-top'); if (m) m.scrollIntoView({ behavior: 'smooth' }); toast('Pick away. It goes in for ' + dayName(n.at) + '.'); } }, 'Order ahead for ' + dayName(n.at)),
     !can && n.by && Date.now() > n.by && h('div', { class: 'li-sub', style: { marginTop: '8px' } }, 'Orders ahead are closed now, the dough is out.')];
-  return h('div', { class: 'card shed-card ' + (open ? 'open' : 'closed-card') }, shedScene('home'),
+  return h('div', { class: 'card shed-card ' + (open ? 'open' : 'closed-card') }, shedScene('home'), h('div', { class: 'strap on-shed' }, STRAP),
     h('div', { class: 'shed-txt' },
       open ? [h('div', { class: 'display shed-title' }, "The oven's lit"), live('kl', () => h('div', { class: 'li-sub' }, kitchenLine())), S.settings.note && h('div', { class: 'chef-says' }, 'Chef says: ' + S.settings.note),
         n && h('div', { class: 'next-night' }, h('div', { class: 'li-name' }, (n.title || 'Next pizza night') + ': ' + nightWhen(n)), nightBits)]
@@ -2354,6 +2469,7 @@ function menuView() {
       h('div', { class: 'row between' }, artFor((lastDone.items || [])[0] || {}, 'art'), h('div', { class: 'grow' }, h('div', { class: 'display', style: { fontSize: '22px' } }, 'Same again?'), h('div', { class: 'muted small' }, orderSummary(lastDone))),
         h('button', { class: 'btn btn-gold btn-small', onclick: () => orderAgain(lastDone) }, 'Order again'))),
     h('h2', { class: 'display sec-title', id: 'menu-top' }, S.settings.kitchenOpen !== false ? "Tonight's menu" : 'The menu'),
+    forGood() && h('p', { class: 'in-line' }, IN_LINE),
     spOn && !cantMake(sp) && specialCard(sp),
     !S.menuLoaded && !S.cached ? h('p', { class: 'muted' }, 'Loading the menu...') : byoOnly() ? weeMenu() : !items.length ? h('div', { class: 'empty' }, artFor({ name: 'empty', base: 'Tomato' }), "The menu's not up yet. Give the chef a shout.") :
       h('div', { class: 'menu-list' }, on.map(menuCard), halfMenu().length > 1 && halfCard(), byoOn && byoCard()),
@@ -2364,26 +2480,26 @@ function weeMenu() { // the reduced menu: one big build your own card, with ever
   const o = opts(), inn = l => l.filter(x => !isOut(x)), bases = inn(o.bases), tops = [...inn(o.meats), ...inn(o.veg)];
   if (!bases.length) return h('div', { class: 'empty' }, artFor({ name: 'empty', base: 'Tomato' }), "Nothing's on just now. Give the chef a shout.");
   return h('div', { class: 'card special-card wee-menu', ...press(() => openBYO()) },
-    h('span', { class: 'badge gold special-badge' }, 'Wee menu'),
+    !forGood() && h('span', { class: 'badge gold special-badge' }, 'Wee menu'),
     artFor({ name: 'wee-menu', base: bases[0], toppings: tops.slice(0, 6) }, 'art special-art'),
     h('h3', { class: 'display' }, 'Build your own'),
-    h('div', { class: 'tops' }, "Just the one thing on, but it's all yours. Here's what's in:"),
+    h('div', { class: 'tops' }, !forGood() ? "Just the one thing on, but it's all yours. Here's what's in:" : S.settings.kitchenOpen !== false || orderWhen().ahead ? "Any way you like it. Here's what's in:" : "Any way you like it. The chef picks what's in each time he opens. Last time it was:"),
     h('div', { class: 'wee-in' }, [...bases.map(b => b + ' base'), ...tops, ...inn(o.extras)].map(x => h('span', null, x))),
-    h('div', { class: 'price-line' }, 'Takeaway price from ', h('b', null, money(o.byo.base9))),
+    h('div', { class: 'price-line' }, 'Takeaway price ', fromPrice(z => o.byo['base' + z])),
     h('span', { class: 'btn btn-primary btn-block' }, 'Start building'));
 }
 function byoCard() {
   return h('div', { class: 'card menu-card byo-card', style: { '--tint': TINT.chilli }, ...press(() => openBYO()) },
     h('div', { class: 'mc-text' }, h('h3', { class: 'display' }, 'Build your own'), h('div', { class: 'tops' }, 'Pick your base and pile on whatever you like. Watch it land.'),
-      h('div', { class: 'price-line' }, h('span', { class: 'pl' }, 'Takeaway price '), 'from ', h('b', null, money(opts().byo.base9)))),
+      h('div', { class: 'price-line' }, h('span', { class: 'pl' }, 'Takeaway price '), fromPrice(z => opts().byo['base' + z]))),
     artFor({ name: 'byo', base: opts().bases.find(b => !isOut(b)) || 'Tomato', quarters: fourOf() }, 'art menu-art'));
 }
 const fourOf = () => { const o = opts(), l = [...new Set(['Pepperoni', 'Red peppers', 'Jalapenos', 'Ham', ...o.meats, ...o.veg])].filter(x => !isOut(x)); return l.length ? [0, 1, 2, 3].map(i => l[i % l.length]) : []; }; // the picture only shows what's in
 function halfCard() {
-  const l = halfMenu(), a = l[0], b = l.slice(1).find(p => Pizza.sauceOf(p.base) !== Pizza.sauceOf(a.base)) || l[1], from = l.map(p => p.prices?.[9] || 0).sort((x, y) => x - y)[1];
+  const l = halfMenu(), a = l[0], b = l.slice(1).find(p => Pizza.sauceOf(p.base) !== Pizza.sauceOf(a.base)) || l[1], from = z => l.map(p => p.prices?.[z] || 0).sort((x, y) => x - y)[1];
   return h('div', { class: 'card menu-card half-card', style: { '--tint': TINT.bbq }, ...press(() => openHalf()) },
     h('div', { class: 'mc-text' }, h('h3', { class: 'display' }, 'Half and half'), h('div', { class: 'tops' }, "Can't pick? Get two of them on the one pizza."),
-      h('div', { class: 'price-line' }, h('span', { class: 'pl' }, 'Takeaway price '), 'from ', h('b', null, money(from)))),
+      h('div', { class: 'price-line' }, h('span', { class: 'pl' }, 'Takeaway price '), fromPrice(from))),
     artFor(halfLine(a, b, { size: 12, qty: 1 }), 'art menu-art'));
 }
 // a pizza as it'd come out tonight, without whatever's run out
@@ -2393,7 +2509,7 @@ function menuCard(p) {
   return h('div', { class: 'card menu-card' + (why ? ' sold' : ''), style: { '--tint': TINT[Pizza.sauceOf(p.base)] }, ...press(() => why ? toast(whyNot(p)) : openItem(p)) },
     h('div', { class: 'mc-text' }, h('h3', { class: 'display' }, p.name), tagRow(as), h('div', { class: 'tops' }, toppingsLine(as)), as.finish && h('div', { class: 'finish' }, as.finish),
       why && p.available !== false && h('div', { class: 'out-note' }, whyNot(p)), miss.length > 0 && h('div', { class: 'out-note' }, 'No ' + listOut(miss.map(plain), 'or') + ' tonight'),
-      h('div', { class: 'price-line' }, h('span', { class: 'pl' }, 'Takeaway price '), h('b', null, '9" ' + money(p.prices?.[9])), ' or ', h('b', null, '12" ' + money(p.prices?.[12])))),
+      h('div', { class: 'price-line' }, h('span', { class: 'pl' }, 'Takeaway price '), pricesLine(p))),
     artFor(as, 'art menu-art'),
     why && h('span', { class: 'badge red' }, 'Sold out'));
 }
@@ -2405,7 +2521,7 @@ function specialCard(sp) {
     h('h3', { class: 'display' }, sp.name), tagRow(as, true),
     h('div', { class: 'tops' }, toppingsLine(as)), as.finish && h('div', { class: 'finish' }, as.finish),
     miss.length > 0 && h('div', { class: 'out-note' }, 'No ' + listOut(miss.map(plain), 'or') + ' tonight'),
-    h('div', { class: 'price-line' }, 'Takeaway price ', h('b', null, '9" ' + money(sp.prices?.[9])), ' or ', h('b', null, '12" ' + money(sp.prices?.[12]))));
+    h('div', { class: 'price-line' }, 'Takeaway price ', pricesLine(sp)));
 }
 function activeCard(o) {
   return h('div', { class: 'card active-card', ...press(() => go('tracker', { trackerId: o.id })) },
@@ -2425,12 +2541,18 @@ function activeCardInner(id) {
 
 // ---------- item sheet ----------
 const byoDraw = Scene.builder(236);
-const sizeSeg = (get, set) => { const seg = h('div', { class: 'seg' }), draw = () => seg.replaceChildren(...SIZES.map(z => h('button', { class: z === get() ? 'on' : '', onclick: () => { set(z); draw(); } }, z + ' inch'))); draw(); return seg; };
+// only the sizes there's dough for. With just the one there's nothing to pick, so it says what it is.
+const sizeField = (get, set) => {
+  const box = h('div', { class: 'field' }), draw = () => { const l = sizesIn(); if (sizeOut(get())) set(topSize());
+    box.replaceChildren(h('span', { class: 'lbl' }, 'Size'), l.length > 1 ? h('div', { class: 'seg' }, l.map(z => h('button', { class: z === get() ? 'on' : '', onclick: () => { set(z); draw(); } }, z + ' inch'))) : h('div', { class: 'one-size' }, h('b', null, l[0] + ' inch'), " That's the dough that's in.")); };
+  box.again = draw; draw(); return box;
+};
+const sizeGone = z => { toast('No ' + z + ' inch dough now, so this is a ' + topSize() + ". Tap again if that's grand."); };
 const howMany = (get, set) => { const n = h('span', null, get()), go = v => { set(Math.max(1, Math.min(9, v))); n.textContent = get(); };
   return h('div', { class: 'field row between' }, h('span', { class: 'lbl', style: { margin: 0 } }, 'How many'), h('div', { class: 'stepper' }, h('button', { 'aria-label': 'One less', onclick: () => go(get() - 1) }, '-'), n, h('button', { 'aria-label': 'One more', onclick: () => go(get() + 1) }, '+'))); };
 const wouldCharge = el => h('p', { class: 'muted small center', style: { marginTop: '8px' } }, 'A takeaway would charge you ', el, '. Here it costs nothing.');
 function openItem(p) {
-  let size = 12, qty = 1, note = '', off = [], extra = [], more = false, gone = shortOf(p), line;
+  let size = topSize(), qty = 1, note = '', off = [], extra = [], more = false, gone = shortOf(p), line;
   const priceEl = h('span'), tags = h('div'), finish = h('p', { class: 'finish center' }), on = h('div', { class: 'chips' }), addBox = h('div', { class: 'field' });
   const can = [...(p.toppings || []), ...finishParts(p).map(f => f.label)], has = can.map(bare);
   const upd = () => { line = dress(p, [...off, ...gone], extra); priceEl.textContent = money(menuPrice(p, size, extra) * qty); };
@@ -2449,17 +2571,19 @@ function openItem(p) {
   };
   draw();
   const pic = hasPhoto(p) ? artFor(p, 'art big') : Scene.mount('item:' + newId(), 236, byoDraw, () => ({ base: line.base, size, tops: [...line.toppings, ...Pizza.finishes(line.finish)] }), 'scene builder');
+  const sizes = sizeField(() => size, z => { size = z; draw(); });
   const said = ratingsFor(p).filter(r => r.pub && r.comment).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 3);
   openSheet(h('div', null,
     pic, h('h2', { class: 'display', style: { marginTop: '12px' } }, p.name), tags, finish,
     h('div', { class: 'field' }, h('span', { class: 'lbl' }, can.length ? "What's on it. Tap anything you don't want." : "What's on it"), on), addBox,
-    h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Size'), sizeSeg(() => size, z => { size = z; draw(); })),
+    sizes,
     howMany(() => qty, n => { qty = n; upd(); }),
     h('div', { class: 'field' }, h('label', null, 'Anything else?'), h('textarea', { class: 'input', placeholder: 'e.g. well done, easy on the cheese', oninput: e => { note = e.target.value; } })),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '16px' }, onclick: () => {
       const cur = S.menu.find(m => m.id === p.id) || p, now = shortOf(p), lost = [...now.filter(t => !gone.includes(t) && !off.includes(t)), ...extra.filter(isOut)];
       if (cantMake(cur)) return toast(whyNot(cur));
       if (lost.length) { gone = now; extra = extra.filter(t => !isOut(t)); draw(); return toast('Just ran out of ' + listOut(lost.map(plain)) + ", so that's off it. Tap again if that's grand."); }
+      if (sizeOut(size)) { const z = size; sizes.again(); return sizeGone(z); }
       addToBasket({ kind: 'menu', pizzaId: p.id, name: p.name, ...line, size, qty, note: note.trim(), price: menuPrice(p, size, extra) });
       closeSheet(); toast(qty + ' x ' + p.name + ' added');
     } }, 'Add to basket'),
@@ -2469,7 +2593,7 @@ function openItem(p) {
 // ---------- half and half ----------
 function openHalf() {
   const l0 = halfMenu(); if (l0.length < 2) return toast('Not enough on tonight for a half and half');
-  const st = { a: l0[0].id, b: l0[1].id, size: 12, qty: 1, note: '' }, get = id => S.menu.find(p => p.id === id), priceEl = h('span'), names = h('div', { class: 'half-names' }), pickA = h('div'), pickB = h('div'); let line, look;
+  const st = { a: l0[0].id, b: l0[1].id, size: topSize(), qty: 1, note: '' }, get = id => S.menu.find(p => p.id === id), priceEl = h('span'), names = h('div', { class: 'half-names' }), pickA = h('div'), pickB = h('div'); let line, look;
   const draw = () => {
     line = halfLine(get(st.a), get(st.b), st); priceEl.textContent = money(line.price * st.qty);
     const [a, b] = line.halves, k = [a, b].map(x => Pizza.sauceOf(x.base)), side = (x, s) => [...x.toppings, ...Pizza.finishes(x.finish)].map(t => t + '@' + s);
@@ -2479,27 +2603,28 @@ function openHalf() {
       h('div', { class: 'chips' }, halfMenu().map(p => h('button', { class: 'chip gold' + (st[key] === p.id ? ' on' : ''), onclick: () => { const o = key === 'a' ? 'b' : 'a'; if (st[o] === p.id) st[o] = st[key]; st[key] = p.id; blip(440); draw(); } }, p.name))),
       h('div', { class: 'li-sub half-sub' }, toppingsLine(x) + (x.finish ? '. ' + x.finish : '')), ...(x.without.length ? [h('div', { class: 'out-note' }, 'No ' + listOut(x.without.map(plain), 'or') + ' tonight')] : []));
   };
-  draw();
+  draw(); const sizes = sizeField(() => st.size, z => { st.size = z; draw(); });
   openSheet(h('div', null,
     h('div', { class: 'build-top' }, Scene.mount('half:' + newId(), 236, byoDraw, () => look, 'scene builder'), names),
     h('h2', { class: 'display' }, 'Half and half'),
     h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Left half'), pickA),
     h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Right half'), pickB),
-    h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Size'), sizeSeg(() => st.size, z => { st.size = z; draw(); })),
+    sizes,
     howMany(() => st.qty, n => { st.qty = n; draw(); }),
     h('div', { class: 'field' }, h('label', null, 'Anything else?'), h('textarea', { class: 'input', placeholder: 'e.g. no onion on the left', oninput: e => { st.note = e.target.value; } })),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '16px' }, onclick: () => {
       const bad = [st.a, st.b].map(get).find(p => !p || cantMake(p)), was = line.halves.map(x => x.without.length).join();
       if ([st.a, st.b].some(id => !get(id))) return toast('One of those is off the menu now'); if (bad) return toast(byoOnly() ? whyNot(bad) : bad.name + ' is off tonight. Pick another.');
       draw(); if (line.halves.map(x => x.without.length).join() !== was) return toast("Something's just run out, so that's off it. Tap again if that's grand.");
+      if (sizeOut(st.size)) { const z = st.size; sizes.again(); return sizeGone(z); }
       addToBasket({ ...line, note: st.note.trim() }); closeSheet(); toast(line.name + ' added');
     } }, 'Add to basket'),
     wouldCharge(priceEl)));
 }
 function byoPrice(size, count) { const b = opts().byo; return size === 9 ? b.base9 + count * b.top9 : b.base12 + count * b.top12; }
-function openBYO() {
+function openBYO(start) { // start: toppings that are on it already when it opens
   const o = opts(); if (!o.bases.some(b => !isOut(b))) return toast("No bases left just now. Give the chef a shout.");
-  const st = { size: 12, base: o.bases.find(b => !isOut(b)) || o.bases[0] || 'Tomato', meats: [], veg: [], extras: [], qty: 1, note: '' };
+  const st = { size: topSize(), base: o.bases.find(b => !isOut(b)) || o.bases[0] || 'Tomato', ...Object.fromEntries(['meats', 'veg', 'extras'].map(k => [k, o[k].filter(x => (start || []).includes(x) && !isOut(x))])), qty: 1, note: '' };
   const priceEl = h('span'), countEl = h('span'), heatEl = h('span');
   const tops = () => [...st.meats, ...st.veg, ...st.extras];
   const scene = Scene.mount('byo:' + newId(), 236, byoDraw, () => ({ base: st.base, size: st.size, tops: tops() }), 'scene builder');
@@ -2520,16 +2645,17 @@ function openBYO() {
     draw(); return h('div', null, inn.length > 0 && box, !byoOnly() && out.length > 0 && h('div', { class: 'none-left' }, 'None left: ' + out.map(low).join(', ')));
   };
   const group = (title, list, key, single) => (byoOnly() ? list.some(x => !isOut(x)) : list.length > 0) && h('div', { class: 'field' }, h('span', { class: 'lbl' }, title), chipGroup(list, key, single));
-  upd();
+  upd(); const sizes = sizeField(() => st.size, z => { st.size = z; upd(); });
   openSheet(h('div', null,
     h('div', { class: 'build-top' }, scene, h('h2', { class: 'display' }, 'Build your own'), h('p', { class: 'muted center small', style: { marginTop: '4px' } }, countEl), heatEl),
-    h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Size'), sizeSeg(() => st.size, z => { st.size = z; upd(); })),
+    sizes,
     group('Base', o.bases, 'base', true), group('Meat', o.meats, 'meats'), group('Veg', o.veg, 'veg'), group('Extras', o.extras, 'extras'),
     howMany(() => st.qty, n => { st.qty = n; upd(); }),
     h('div', { class: 'field' }, h('label', null, 'Anything else?'), h('textarea', { class: 'input', placeholder: 'e.g. extra crispy', oninput: e => { st.note = e.target.value; } })),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '16px' }, onclick: () => {
       const t = tops(), miss = [st.base, ...t].find(isOut);
       if (miss) { toast('Out of ' + low(miss) + ' now. Pick something else.'); return; }
+      if (sizeOut(st.size)) { const z = st.size; sizes.again(); return sizeGone(z); }
       addToBasket({ kind: 'byo', pizzaId: 'byo', name: 'Build your own', base: st.base, toppings: [...st.meats, ...st.veg], finish: st.extras.join(', '), size: st.size, qty: st.qty, note: st.note.trim(), price: byoPrice(st.size, t.length) });
       closeSheet(); toast('Your creation is in the basket');
     } }, 'Add to basket'),
@@ -2563,7 +2689,7 @@ function basketView() {
       artFor(i),
       h('div', { class: 'grow' }, h('div', { class: 'li-name' }, i.size + '" ' + i.name), itemSub(i) && h('div', { class: 'li-sub' }, itemSub(i)), offLine(i) && h('div', { class: 'li-off' }, offLine(i)), addLine(i) && h('div', { class: 'li-add' }, addLine(i)), i.note && h('div', { class: 'li-note' }, '"' + i.note + '"'),
         h('div', { class: 'li-sub' }, 'Takeaway price ' + money(i.price) + ' each'), bad && h('div', { class: 'out-note' }, bad + (fix ? '.' : '. Take it out to order.')),
-        fix && h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '6px' }, onclick: () => { Object.assign(i, fix); saveBasket(); render(); } }, 'Leave it off')),
+        fix && h('button', { class: 'btn btn-gold btn-small', style: { marginTop: '6px' }, onclick: () => { Object.assign(i, fix); saveBasket(); render(); } }, fixWord(i))),
       h('div', { class: 'stepper' },
         h('button', { onclick: () => { if (i.qty <= 1) b.items = b.items.filter(x => x !== i); else i.qty--; saveBasket(); render(); } }, '-'),
         h('span', null, i.qty),
@@ -2632,7 +2758,7 @@ async function flushOutbox() { // anything that never made it because the app wa
 }
 const changes = i => [offLine(i).toUpperCase(), (i.extra || []).length ? 'ADD ' + i.extra.join(', ').toUpperCase() : ''].filter(Boolean).join(', '); // what the chef has to do different
 function notifyChef(order) {
-  const lines = order.items.map(i => i.qty + 'x ' + i.size + '" ' + i.name + (i.kind === 'byo' ? ' (' + itemSub(i) + ')' : changes(i) ? ' (' + changes(i) + ')' : '') + (i.note ? ' - "' + i.note + '"' : ''))
+  const lines = order.items.map(i => i.qty + 'x ' + i.size + '" ' + (forGood() && i.kind === 'byo' ? itemSub(i) : i.name) + (i.kind === 'byo' ? forGood() ? '' : ' (' + itemSub(i) + ')' : changes(i) ? ' (' + changes(i) + ')' : '') + (i.note ? ' - "' + i.note + '"' : ''))
     .concat(order.addons.map(a => a.qty + 'x ' + a.name));
   if (order.allergy) lines.unshift('ALLERGY: ' + order.allergy.toUpperCase());
   lines.push(order.pickup === 'bring' ? 'Bring it to: ' + order.where : 'Collecting it');
@@ -2646,7 +2772,7 @@ async function pullOrder(o, edit) {
   if (edit && !canSwap(o)) { toast("Too late to change it. Give the chef a shout."); return render(); }
   if (o._pending) return toast("It hasn't sent yet. Give it a second.");
   const gone = edit && byoOnly() ? [...new Set((o.items || []).filter(i => i.kind !== 'byo').map(i => i.name))] : []; // they'd lose it, so check first
-  if (gone.length && !(await askConfirm('Change this order?', "It's only build your own just now, so if you change this you won't be able to order " + listOut(gone, 'or') + ' again.', 'Change it anyway', true))) return;
+  if (gone.length && !(await askConfirm('Change this order?', byoWord() + ", so if you change this you won't be able to order " + listOut(gone, 'or') + ' again.', 'Change it anyway', true))) return;
   if (!edit && !(await askConfirm('Cancel this order?', o.status === 'booked' ? "You'll be taken off the list for pizza night." : "The chef hasn't started it yet, so no harm done.", 'Cancel it', true))) return;
   try {
     const ok = await DB.tx(async t => { const d = await t.get('orders', o.id); if (!d || !['sent', 'booked'].includes(d.status)) return false; t.update('orders', o.id, { status: 'cancelled', doneAt: Date.now() }); return true; });
@@ -2657,23 +2783,25 @@ async function pullOrder(o, edit) {
   S.basket = { ...emptyBasket(o.pickup, o.where), when: o.status === 'booked' ? 'night' : 'now', items: (o.items || []).map(i => ({ key: newId(), ...i })), addons: Object.fromEntries((o.addons || []).map(a => [a.id, a.qty])) };
   saveBasket(); go('basket'); toast('Change what you like, then send it again');
 }
+const whatsOn = i => { const t = [...(i.toppings || []), ...bits(i.finish)].map(low), b = norm(i.base || 'Tomato') === 'tomato' ? '' : low(i.base) + ' base, '; return b + (!t.length ? 'just cheese' : t.length > 4 ? t.slice(0, 3).join(', ') + ' and ' + (t.length - 3) + ' more' : listOut(t)); };
+const lineWords = i => i.qty + ' x ' + i.size + '" ' + (i.kind === 'byo' ? whatsOn(i) : i.name);
 function orderSummary(o) {
-  const parts = (o.items || []).map(i => i.qty + ' x ' + i.size + '" ' + i.name);
+  const parts = (o.items || []).map(lineWords);
   const dips = (o.addons || []).reduce((n, a) => n + a.qty, 0);
   if (dips) parts.push(dips + (dips === 1 ? ' extra' : ' extras'));
-  return parts.join(', ');
+  return parts.join((o.items || []).some(i => i.kind === 'byo') ? '. ' : ', ');
 }
 function orderAgain(o) {
-  let added = 0, skipped = 0, short = false;
+  let added = 0, skipped = 0, short = false, resized = 0;
   for (const i of o.items || []) {
     const n = again(i); if (!n) { skipped++; continue; }
-    if (offLine(n) !== offLine(i) || lineShort(i).length) short = true;
+    if (offLine(n) !== offLine(i) || lineShort(i).length) short = true; if (n.size !== i.size) resized = n.size;
     S.basket.items.push({ key: newId(), ...n }); added += i.qty;
   }
   for (const a of o.addons || []) if (opts().addons.some(x => x.id === a.id) && !addonOut(a.id)) S.basket.addons[a.id] = (S.basket.addons[a.id] || 0) + a.qty;
   saveBasket();
-  if (!added) { toast("Those pizzas aren't on the menu right now"); return; }
-  toast(skipped ? 'Added what we could. Some are sold out.' : short ? "Added, but we're out of a few bits. Check what's on it." : 'Added to your basket');
+  if (!added) { toast(forGood() ? "That one's away. It's all build your own now." : "Those pizzas aren't on the menu right now"); return; }
+  toast(skipped ? 'Added what we could. Some are sold out.' : short ? "Added, but we're out of a few bits. Check what's on it." : resized ? "Added, but it's only " + resized + ' inch just now' : 'Added to your basket');
   go('basket');
 }
 
@@ -2683,7 +2811,7 @@ const TH = 220, DRAW = { tickets: Scene.tickets(TH), prep: Scene.prep(TH), oven:
 const logoImg = new Image(); logoImg.src = 'logo.png';
 const findOrder = id => S.myOrders.find(x => x.id === id) || S.admin.orders.find(x => x.id === id);
 function ticketLine(o) {
-  const t = x => ({ name: x.userName, me: x.id === o.id, pizza: (x.items || [])[0], sub: x.id !== o.id ? '' : countPizzas(x) > 1 ? countPizzas(x) + ' pizzas' : orderSummary(x).split(', ')[0] });
+  const t = x => ({ name: x.userName, me: x.id === o.id, pizza: (x.items || [])[0], sub: x.id !== o.id ? '' : countPizzas(x) > 1 ? countPizzas(x) + ' pizzas' : lineWords((x.items || [])[0] || {}) });
   if (o.status === 'booked') { const l = (S.queue || []).filter(x => x.status === 'booked').sort((a, b) => a.createdAt - b.createdAt); return (l.some(x => x.id === o.id) ? l : [...l, o]).map(t); }
   return [...aheadOf(o), o, ...(S.queue || []).filter(x => x.id !== o.id && x.status === 'sent' && x.createdAt > o.createdAt)].map(t);
 }
@@ -2774,7 +2902,7 @@ function commentBox(o, idx) {
   const i = o.items[idx];
   const ta = h('textarea', { class: 'input', rows: '2', maxlength: '300', placeholder: 'How was it? (optional)', value: i.comment || '', style: { marginTop: '8px', minHeight: '56px' } });
   return h('div', null, ta,
-    h('div', { class: 'mini', style: { marginTop: '4px' } }, 'Goes on the menu for everyone to see.'),
+    h('div', { class: 'mini', style: { marginTop: '4px' } }, forGood() ? 'Goes in The craic for everyone to see.' : 'Goes on the menu for everyone to see.'),
     h('button', { class: 'btn btn-ghost btn-small', style: { marginTop: '6px' }, onclick: () => commentItem(o, idx, ta.value) }, i.comment ? 'Update comment' : 'Save comment'));
 }
 async function commentItem(o, idx, text) {
@@ -2785,7 +2913,7 @@ async function commentItem(o, idx, text) {
   try {
     await DB.update('orders', o.id, { items });
     await saveRating(o.id + '_' + idx, { pizzaId: i.pizzaId || '', pizzaName: i.kind === 'byo' ? 'Build your own' : i.name, stars: Number(i.rating) || 0, comment: i.comment, pub: true, userId: S.me.id, userName: S.me.name, orderId: o.id, at: Date.now() });
-    toast(i.comment ? "Thanks! It's on the menu now." : 'Comment removed');
+    toast(i.comment ? "Thanks! It's " + (forGood() ? 'in The craic' : 'on the menu') + ' now.' : 'Comment removed');
   } catch { toast("Couldn't save that"); }
 }
 const STAGE_NOTES = { 0: "Pizza night's on. The chef has your order.", 0.5: "Chef has your order. You're in the line.", 1: "Chef's on it. Prep has started.", 2: 'Your pizza is in the oven.', 3: 'Quality check. Nearly there.' };
@@ -2813,11 +2941,11 @@ function ordersView() {
             h('div', { class: 'grow' }, h('div', { style: { fontWeight: 700 } }, orderSummary(o)), !off && h('div', { class: 'li-sub', style: { marginTop: '4px' } }, (o.status === 'done' ? 'Saved you ' : 'Saving you ') + money(o.total)))),
           h('div', { class: 'btn-row' },
             h('button', { class: 'btn btn-ghost btn-small', onclick: () => go('tracker', { trackerId: o.id }) }, o.status === 'done' ? (unrated ? 'Rate it' : 'View') : o.status === 'sent' || o.status === 'active' ? 'Track it' : 'View'),
-            h('button', { class: 'btn btn-gold btn-small', onclick: () => orderAgain(o) }, 'Order again')));
+            (!forGood() || (o.items || []).some(i => again(i))) && h('button', { class: 'btn btn-gold btn-small', onclick: () => orderAgain(o) }, 'Order again')));
       }));
 }
 
-// ---------- the craic: passport, game, savings, reviews ----------
+// ---------- the craic: game, savings, reviews ----------
 const JOKES = [
   "What do you call a pizza that isn't yours? Nacho pizza. Hands off.", 'How do you fix a broken pizza? With tomato paste.', "I'd tell you a pizza joke but it's a bit cheesy.", 'How does a pizza introduce itself? Slice to meet you.', 'What do you call a sleeping pizza? A piZZZa.',
   "What does an aardvark want on its pizza? Ant-chovies.", 'What do you call a dodgy topping? Pepper-phoney.', "Why did the mushroom get invited to pizza night? He's a fungi.", 'What did the jalapeno say to the nosy pepperoni? Jalapeno business.', 'Never tell a pizza chef a secret. They always spill the base.',
@@ -2840,14 +2968,9 @@ function gameCard(title) {
 }
 function craicView() {
   const users = S.users.slice().sort((a, b) => (b.savedTotal || 0) - (a.savedTotal || 0) || byName(a, b)), total = users.reduce((n, u) => n + (u.savedTotal || 0), 0);
-  const menu = regularMenu(), had = p => S.myOrders.some(o => o.status === 'done' && (o.items || []).some(i => p.id === 'byo' ? i.kind === 'byo' : i.pizzaId === p.id || i.name === p.name || (i.halves || []).some(x => x.pizzaId === p.id)));
-  const all = [...menu, { id: 'byo', name: 'Build your own', base: 'Tomato', quarters: ['Pepperoni', 'Red peppers', 'Jalapenos', 'Ham'] }], done = all.filter(had).length, scores = topScores().slice(0, 5);
+  const scores = topScores().slice(0, 5);
   const said = (S.ratings || []).filter(r => r.pub && r.comment).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 8);
   return h('div', null,
-    h('h2', { class: 'display sec-title' }, 'Your pizza passport'),
-    h('div', { class: 'card' }, h('div', { class: 'row between' }, h('div', { class: 'li-name' }, done === all.length ? "Full passport. You're a legend." : done + ' of ' + all.length + ' stamped'), h('div', { class: 'li-sub' }, done === all.length ? '' : 'Try them all')),
-      h('div', { class: 'bar' }, h('i', { style: { width: (done / all.length * 100) + '%' } })),
-      h('div', { class: 'stamps' }, all.map(p => h('div', { class: 'stamp' + (had(p) ? ' got' : ''), ...press(() => p.id === 'byo' ? openBYO() : cantMake(p) ? toast(whyNot(p)) : openItem(p)) }, artFor(p, 'art'), h('span', null, p.name))))),
     gameOn() && gameCard('The wee game'),
     gameOn() && scores.length > 0 && h('div', { class: 'card', style: { marginTop: '10px' } }, scores.map((u, i) => h('div', { class: 'score-row' + (u.id === S.me.id ? ' me' : '') }, h('b', null, i + 1), avatar(u.name, 'mini-face'), h('span', { class: 'grow' }, u.name), h('span', { class: 'display', style: { fontSize: '22px', color: 'var(--crust2)' } }, u.gameBest)))),
     h('h2', { class: 'display sec-title' }, "Who's saved the most"),
@@ -2858,7 +2981,7 @@ function craicView() {
       h('div', { class: 'board-amt display' }, money(u.savedTotal || 0))))),
     h('div', { class: 'card total-box', style: { marginTop: '14px' } }, h('div', { class: 'would' }, 'Kept out of the takeaways altogether'), h('div', { class: 'amt display' }, money(total))),
     said.length > 0 && h('h2', { class: 'display sec-title' }, "What they're saying"),
-    said.length > 0 && h('div', { class: 'card' }, said.map(r => h('div', { class: 'quote' }, avatar(r.userName, 'mini-face'), h('div', { class: 'grow' }, h('div', null, '"' + r.comment + '"'), h('div', { class: 'li-sub' }, r.userName + ' on ' + r.pizzaName)), starPicker(Number(r.stars), () => {}, true)))),
+    said.length > 0 && h('div', { class: 'card' }, said.map(r => h('div', { class: 'quote' }, avatar(r.userName, 'mini-face'), h('div', { class: 'grow' }, h('div', null, '"' + r.comment + '"'), h('div', { class: 'li-sub' }, r.userName + (r.pizzaName === 'Build your own' ? '' : ' on ' + r.pizzaName))), starPicker(Number(r.stars), () => {}, true)))),
     jokeCard());
 }
 
@@ -2945,7 +3068,7 @@ function startGame() {
 function adminView() {
   if (!S.ready) return loadingView();
   if (!S.admin.authed) return adminLogin();
-  const tabs = [['orders', 'Orders'], ['menu', 'Menu'], ['lists', 'Toppings and dips'], ['people', 'People'], ['ratings', 'Ratings'], ['stats', 'Stats'], ['settings', 'Settings']];
+  const tabs = [['orders', 'Orders'], ...(SET_MENU ? [['menu', 'Menu']] : []), ['lists', 'Toppings and dips'], ['people', 'People'], ['ratings', 'Ratings'], ['stats', 'Stats'], ['settings', 'Settings']];
   const pending = S.admin.orders.filter(o => o.status === 'sent').length;
   const body = { orders: adminOrders, menu: adminMenu, lists: adminLists, people: adminPeople, ratings: adminRatings, stats: adminStats, settings: adminSettings }[S.admin.tab] || adminOrders;
   return h('div', { class: 'wrap nonav' },
@@ -2976,6 +3099,95 @@ function adminLogin() {
       adminHashNow() === hashAdmin('admin') && h('p', { class: 'muted small center', style: { marginTop: '10px' } }, 'First time? The password is admin. Change it in Settings.')),
     h('a', { class: 'chef-link', href: '#' }, 'Back to ordering'));
 }
+// ---------- reading an order ----------
+// Every order is on a paper ticket in big dark writing. Any of them can go full screen, one topping to a line, for when it's being made.
+Object.assign(ICON, {
+  full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.700 4.700L19 7.500"/></svg>'
+});
+const TEXT_SIZES = [['Big', 1], ['Bigger', 1.2], ['Biggest', 1.45]];
+const textAt = () => { const n = Number(lsGet('cc_otext', 1)); return TEXT_SIZES[n] ? n : 1; };
+const useText = () => document.documentElement.style.setProperty('--ot', TEXT_SIZES[textAt()][1]);
+useText();
+const sizer = () => h('div', { class: 'sizer', role: 'group', 'aria-label': 'Size of the writing' }, TEXT_SIZES.map(([n], i) => h('button', { class: textAt() === i ? 'on' : '', 'aria-label': n + ' writing', 'aria-pressed': textAt() === i ? 'true' : 'false', style: { fontSize: 15 + i * 6 + 'px' }, onclick: () => { lsSet('cc_otext', i); useText(); render(); } }, 'A')));
+
+const hasIt = (l, x) => (l || []).some(y => norm(y) === norm(x));
+function makesOf(i) { // what goes on it, in the order it goes on. A half and half is two lots.
+  const lot = (x, who) => ({ who, base: (x.base || 'Tomato') + ' base', off: noLine(x.without), on: (x.toppings || []).length ? x.toppings.map(t => [t, hasIt(x.extra, t)]) : [['Just cheese', false]], late: bits(x.finish).map(t => [capital(t), hasIt(x.extra, t)]) });
+  return i.kind === 'half' ? (i.halves || []).map((x, n) => lot(x, (n ? 'Right half: ' : 'Left half: ') + x.name)) : [lot(i, '')];
+}
+const makeName = i => i.kind === 'byo' ? 'Build your own' : i.kind === 'half' ? 'Half and half' : i.name;
+const makeHead = (i, name) => h('div', { class: 'ohead' }, Number(i.qty) > 1 && h('span', { class: 'osize oqty display' }, i.qty + ' x'), h('span', { class: 'osize display' }, i.size + '"'), h('span', { class: 'oname' }, name));
+const allergyBox = o => { const al = orderAllergy(o); return al && h('div', { class: 'allergy' }, 'Allergy: ' + al, allergyRisks(o.items, (o.addons || []).map(a => a.name), al).map(r => h('div', { class: 'al-why' }, r[1] + '.'))); };
+const whereTo = o => o.pickup === 'bring' ? 'Bring it to: ' + o.where : "They're collecting it";
+
+function adminLines(o) {
+  const pill = ([t, more]) => h('span', { class: 'opill' + (more ? ' more' : '') }, more ? 'Add ' + low(t) : t);
+  const can = o.status === 'sent' || o.status === 'active';
+  return h('div', { class: 'tkt' + (can ? ' can' : ''), ...(can ? { onclick: () => openBig(o.id) } : {}) }, allergyBox(o),
+    (o.items || []).map(i => h('div', { class: 'oitem' }, makeHead(i, i.kind === 'byo' ? makesOf(i)[0].base : makeName(i)),
+      makesOf(i).map(m => h('div', { class: 'olot' }, m.who && h('div', { class: 'owho' }, m.who),
+        m.off && h('div', { class: 'li-off big' }, m.off),
+        h('div', { class: 'opills' }, i.kind !== 'byo' && h('span', { class: 'opill base' }, m.base), m.on.map(pill)),
+        m.late.length > 0 && h('div', { class: 'opills' }, h('span', { class: 'olbl' }, 'After the oven'), m.late.map(pill)))),
+      i.note && h('div', { class: 'onote' }, '"' + i.note + '"'))),
+    (o.addons || []).length > 0 && h('div', { class: 'oitem' }, h('div', { class: 'olbl' }, 'Dips'), o.addons.map(a => h('div', { class: 'odip' }, a.qty + ' x ' + a.name))),
+    h('div', { class: 'opick' }, whereTo(o)),
+    can && h('button', { class: 'obig' }, h('i', { svg: ICON.full }), 'Full screen'));
+}
+
+// what's been ticked off so far, kept on this phone till the order's away
+const tickedOn = () => { const t = lsGet('cc_ticks', {}); return t && typeof t === 'object' ? t : {}; };
+function tickOff(id, k) {
+  const all = tickedOn(), l = new Set(all[id] || []), on = !l.has(k); if (on) l.add(k); else l.delete(k);
+  lsSet('cc_ticks', Object.fromEntries(Object.entries({ ...all, [id]: [...l] }).filter(([x, v]) => v.length && S.admin.orders.some(o => o.id === x)))); return on;
+}
+// the order they'll be made in, then anything not confirmed yet, then what's sitting ready
+const bigList = () => [...theLine(Date.now()), ...S.admin.orders.filter(o => o.status === 'sent').sort((a, b) => a.createdAt - b.createdAt), ...S.admin.orders.filter(o => o.status === 'active' && effStage(o).s >= 4).sort((a, b) => startOf(a) - startOf(b))];
+let bigPage = null; // set while one's up full screen, so it keeps up with everything else
+function openBig(id) {
+  const body = h('div', { class: 'bigin' });
+  openSheet(body, () => { bigPage = null; }); sheetEl.classList.add('full'); const sheet = sheetEl.firstChild;
+  const flip = to => { id = to; draw(); sheet.scrollTop = 0; };
+  let shown = '', last = 0; const how = o => { const e = effStage(o); return [o.id, o.status, e.s, !!e.waiting].join(); }; // the timer moves things on by itself, and the button at the bottom has to match
+  const act = fn => () => { const t = Date.now(); if (t - last < 900) return; last = t; fn(); }; // so a double tap on one button doesn't also press the next one
+  const says = () => { // the wee line under their name
+    const o = S.admin.orders.find(x => x.id === id); if (!o) return h('div', { class: 'bigsays' });
+    if (shown && how(o) !== shown) softRender();
+    const e = effStage(o); return h('div', { class: 'bigsays' }, o.status === 'sent' ? 'New, ' + ago(o.createdAt) : e.waiting ? 'Starts around ' + fmtTime(e.at) : e.s >= 4 ? (o.pickup === 'bring' ? 'Ready to go' : 'Ready for them') : stageList(o)[Math.max(0, e.s)].label + (e.remaining > 0 ? ', ' + Math.ceil(e.remaining / 60000) + ' min left' : ''));
+  };
+  const draw = () => {
+    const l = bigList(), n = l.findIndex(o => o.id === id), o = l[n], y = sheet.scrollTop;
+    if (!o) { // it's away, or they changed their mind
+      shown = '';
+      const was = S.admin.orders.find(x => x.id === id), who = was ? was.userName + "'s order" : 'That order';
+      return body.replaceChildren(h('div', { class: 'biggone' }, h('div', { class: 'display bigwho' }, was && was.status === 'done' ? who + ' is done' : was && was.status === 'rejected' ? who + ' was rejected' : who + ' was cancelled'),
+        l[0] && h('button', { class: 'btn btn-primary btn-block', onclick: () => flip(l[0].id) }, 'Next up: ' + l[0].userName), h('button', { class: 'btn btn-ghost btn-block', onclick: closeSheet }, 'Back to all the orders')));
+    }
+    shown = how(o);
+    const e = effStage(o), had = new Set(tickedOn()[id] || []), pizzas = countPizzas(o), dips = (o.addons || []).reduce((a, x) => a + (Number(x.qty) || 0), 0);
+    const row = (k, words, more) => h('button', { class: 'brow' + (more ? ' more' : '') + (had.has(k) ? ' done' : ''), 'aria-pressed': had.has(k) ? 'true' : 'false', onclick: ev => { const b = ev.currentTarget, on = tickOff(id, k); b.classList.toggle('done', on); b.setAttribute('aria-pressed', String(on)); blip(on ? 620 : 420); } }, h('i', { svg: ICON.tick }), h('span', null, words));
+    const turn = (to, label, cls) => h('button', { class: 'icon-btn ' + cls, 'aria-label': label, svg: ICON.back, onclick: () => flip(to.id) });
+    body.replaceChildren(
+      h('div', { class: 'bighead' }, l.length > 1 && turn(l[(n - 1 + l.length) % l.length], 'The order before', 'prev'),
+        h('div', { class: 'grow' }, h('div', { class: 'display bigwho' }, o.userName), live('bigsays', says)),
+        l.length > 1 && turn(l[(n + 1) % l.length], 'The next order', 'next')),
+      h('div', { class: 'bigbody' },
+        h('div', { class: 'row between bigtop' }, h('div', { class: 'bigcount' }, l.length > 1 && h('div', null, 'Order ' + (n + 1) + ' of ' + l.length), pizzas + (pizzas === 1 ? ' pizza' : ' pizzas') + (dips ? ', ' + dips + (dips === 1 ? ' dip' : ' dips') : '')), sizer()),
+        allergyBox(o),
+        (o.items || []).map((i, a) => h('div', { class: 'oitem' }, makeHead(i, makeName(i)), i.note && h('div', { class: 'onote' }, '"' + i.note + '"'),
+          makesOf(i).map((m, b) => h('div', { class: 'olot' }, m.who && h('div', { class: 'owho' }, m.who), m.off && h('div', { class: 'li-off big' }, m.off),
+            row([a, b, 'base'].join('.'), m.base), m.on.map(([t, more], c) => row([a, b, 'on', c].join('.'), more ? 'Add ' + low(t) : t, more)),
+            m.late.length > 0 && [h('div', { class: 'olbl' }, 'After the oven'), m.late.map(([t, more], c) => row([a, b, 'late', c].join('.'), more ? 'Add ' + low(t) : t, more))])))),
+        dips > 0 && h('div', { class: 'oitem' }, h('div', { class: 'olbl' }, 'Dips'), o.addons.map((x, c) => row('dip.' + c, x.qty + ' x ' + x.name))),
+        h('div', { class: 'opick' }, whereTo(o)), h('div', { class: 'bighint' }, 'Tap each thing when it goes on and it gets ticked off.')),
+      h('div', { class: 'bigfoot' }, o.status === 'sent' ? h('button', { class: 'btn btn-primary btn-block', onclick: act(() => confirmOrder(o)) }, 'Confirm, ' + (Number(S.admin.timers[id]) || suggestMins(o)) + ' min')
+        : e.s >= 4 ? h('button', { class: 'btn btn-primary btn-block', onclick: act(() => finishOrder(o)) }, o.pickup === 'bring' ? 'Delivered' : 'Collected')
+        : h('button', { class: 'btn btn-primary btn-block', onclick: act(() => nextStage(o)) }, e.waiting ? 'Start it now' : 'Next: ' + stageList(o)[e.s + 1].label.toLowerCase())));
+    sheet.scrollTop = y;
+  };
+  bigPage = { draw }; draw();
+}
 function watchAdmin() {
   unsubAdmin.forEach(f => f()); unsubAdmin = [];
   S.admin.ordersInit = false; S.admin.history = null; let open = null, ended = null; // what's on the go, and what's finished in the last couple of days
@@ -2992,8 +3204,18 @@ function watchAdmin() {
   };
   unsubAdmin.push(DB.watchCol('orders', l => { open = l; got(); }, { field: 'status', op: 'in', value: ['sent', 'active', 'booked'] }, onDbErr),
     DB.watchCol('orders', l => { ended = l; got(); }, { field: 'doneAt', op: '>', value: Date.now() - 48 * 3600e3 }, onDbErr));
-  watchPeople();
+  watchPeople(); addNewThings();
   if (Date.now() - (Number(lsGet('cc_rsync', 0)) || 0) > 20 * 3600e3) { lsSet('cc_rsync', Date.now()); fillRatings(); }
+}
+// new things of his own that go on his lists the once. If he takes one off again it stays off.
+const HOMEMADE = { id: 'dip-garlic-mayo', name: 'Homemade garlic mayo', price: 0.80 }, TACO = { id: 'dip-taco', name: 'Taco dip', price: 0.80 };
+let addedNew = false;
+function addNewThings() {
+  if (addedNew || !S.optionsLoaded || !S.admin.authed || S.route !== 'admin' || Number(S.options.has16)) return; addedNew = true;
+  const o = opts(), dips = [HOMEMADE, TACO].filter(d => !o.addons.some(a => a.id === d.id || (d === TACO ? /taco/i : GMAYO).test(a.name))), patch = { has16: 1 };
+  if (dips.length) patch.addons = [...dips, ...o.addons];
+  if (!o.extras.some(x => GMAYO.test(x))) patch.extras = [...o.extras, 'Garlic mayo drizzle'];
+  DB.merge('meta', 'options', patch).catch(() => { addedNew = false; });
 }
 // how often each pizza's been made, so the menu can show everyone the favourite
 let statsKey = '';
@@ -3004,15 +3226,6 @@ function publishStats() {
   const flat = x => JSON.stringify(Object.entries(x || {}).sort()), k = flat(c);
   if (k === flat(S.stats && S.stats.counts) || k === statsKey) return;
   statsKey = k; DB.set('meta', 'stats', { counts: c, at: Date.now() }).catch(() => { statsKey = ''; });
-}
-function adminLines(o) {
-  const al = orderAllergy(o), what = x => toppingsLine(x) + (x.finish ? '. ' + x.finish : '');
-  return h('div', { class: 'olines' },
-    al && h('div', { class: 'allergy' }, 'Allergy: ' + al + (nutRisk(o.items, al) ? ". There's pesto on this one, so check the jar" : '')),
-    (o.items || []).map(i => h('div', null, h('b', null, itemTitle(i)), i.kind === 'byo' ? h('div', { class: 'li-sub' }, itemSub(i)) : i.kind === 'half' ? (i.halves || []).map((x, n) => h('div', { class: 'li-sub' }, h('b', null, n ? 'Right: ' : 'Left: '), what(x))) : h('div', { class: 'li-sub' }, what(i)),
-      offLine(i) && h('div', { class: 'li-off big' }, offLine(i)), (i.extra || []).length > 0 && h('div', { class: 'li-add big' }, 'Add ' + i.extra.join(', ')), i.note && h('div', { class: 'li-note' }, '"' + i.note + '"'))),
-    (o.addons || []).map(a => h('div', { class: 'li-sub' }, '+ ' + a.qty + ' x ' + a.name)),
-    h('div', { class: 'li-sub', style: { color: 'var(--crust2)' } }, o.pickup === 'bring' ? 'Bring it to: ' + o.where : 'They are collecting it'));
 }
 // a tap only counts once, however many times it's tapped
 const doing = new Set();
@@ -3030,7 +3243,7 @@ function adminOrders() {
   const recent = all.filter(o => (o.status === 'done' || o.status === 'rejected' || (o.status === 'cancelled' && !o.why)) && Date.now() - (o.doneAt || o.createdAt) < 36 * 3600e3).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).slice(0, 12);
   const busy = sent.length + active.length > 0;
   const orders = [
-    h('h2', { class: 'display sec-title' }, 'New orders'),
+    h('div', { class: 'row between' }, h('h2', { class: 'display sec-title' }, 'New orders'), sizer()),
     !sent.length ? h('p', { class: 'muted' }, 'Nothing waiting. Stoke the fire.') : sent.map(o => newOrderCard(o)),
     h('h2', { class: 'display sec-title' }, 'In progress'),
     cooking().length > 0 && h('button', { class: 'btn btn-ghost btn-block', style: { marginBottom: '12px' }, onclick: runningLate }, 'Running late? Add ' + LATE_MIN + ' min to them all'),
@@ -3051,14 +3264,14 @@ function kitchenCard() {
     h('div', { class: 'shed-crop' }, shedScene('chef')),
     h('div', { class: 'row between' },
       h('div', null, h('div', { class: 'li-name' }, open ? 'Kitchen is open' : 'Kitchen is closed'),
-        h('div', { class: 'li-sub' }, open ? 'Anyone can send an order.' : 'Nobody can send an order till you open it.')),
-      h('button', { class: 'switch' + (open ? ' on' : ''), 'aria-label': open ? 'Close the kitchen' : 'Open the kitchen', onclick: () => saveSettings({ kitchenOpen: !open }, open ? 'Kitchen closed' : 'Kitchen open') })),
-    open && h('button', { class: 'btn btn-ghost btn-small btn-block', style: { marginTop: '10px' }, onclick: () => tellSheet("The oven's lit", byoOnly() ? "It's build your own just now. Get your order in." : "The kitchen's open. Get your order in.") }, "Tell everyone the oven's lit"),
+        h('div', { class: 'li-sub' }, open ? 'Anyone can send an order.' : forGood() ? "Nobody can send an order till you open it. It asks what's in first." : 'Nobody can send an order till you open it.')),
+      h('button', { class: 'switch' + (open ? ' on' : ''), 'aria-label': open ? 'Close the kitchen' : 'Open the kitchen', onclick: () => !open && forGood() ? openSoldOut('open') : saveSettings({ kitchenOpen: !open }, open ? 'Kitchen closed' : 'Kitchen open') })),
+    open && h('button', { class: 'btn btn-ghost btn-small btn-block', style: { marginTop: '10px' }, onclick: () => tellSheet("The oven's lit", byoOnly() && !forGood() ? "It's build your own just now. Get your order in." : "The kitchen's open. Get your order in.") }, "Tell everyone the oven's lit"),
     h('div', { class: 'field' }, h('label', null, "Message on everyone's home screen (optional)"),
       h('div', { class: 'addrow', style: { marginTop: 0 } },
-        h('input', { class: 'input', maxlength: '80', placeholder: open ? 'e.g. Try The Hot One the night' : 'e.g. Back Friday at 7', value: draft(key, S.settings[key] || ''), oninput: e => setDraft(key, e.target.value) }),
+        h('input', { class: 'input', maxlength: '80', placeholder: open ? 'e.g. Fresh jalapenos in the night' : 'e.g. Back Friday at 7', value: draft(key, S.settings[key] || ''), oninput: e => setDraft(key, e.target.value) }),
         h('button', { class: 'btn btn-ghost btn-small', onclick: () => saveSettings({ [key]: String(draft(key, S.settings[key] || '')).trim().slice(0, 80) }) }, 'Save'))),
-    reducedRow(), soldOutCard(),
+    SET_MENU && reducedRow(), SET_MENU && forGoodRow(), soldOutCard(), doughRow(),
     soundOn() && h('div', { class: 'row between k-row' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, 'Order sounds are on'), h('div', { class: 'li-sub' }, awake ? 'Your screen stays on while you are in here. It dings every 30 seconds until you confirm an order.' : 'Keep this page open. It dings for a new order and keeps dinging every 30 seconds until you confirm it.')),
       h('button', { class: 'btn btn-gold btn-small', onclick: () => ding(1) }, 'Test')),
     S.mode === 'live' && !(alertsLink() && onThisPhone(S.settings.chefPush)) && h('div', { class: 'row between k-row' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, 'Phone alerts are off'), h('div', { class: 'li-sub' }, alertsLink() ? "This phone won't buzz for new orders when the app is closed." : 'Nobody gets a buzz with the app closed till you set them up.')),
@@ -3074,7 +3287,7 @@ function nightCard() {
   const soon = Date.now() > n.at - 12 * 3600e3;
   return h('div', { class: 'card night-card set', style: { marginTop: '12px' } },
     h('div', { class: 'row between' }, h('div', { class: 'display', style: { fontSize: '26px', lineHeight: 1 } }, n.title || 'Pizza night'), live('ncount', () => h('span', { class: 'badge gold' }, countdown(n.at)))),
-    h('div', { class: 'li-sub', style: { marginTop: '4px' } }, nightWhen(n) + (n.by ? '. Orders in by ' + dayName(n.by) + ' ' + clock(n.by) : '') + (byoOnly() ? '. Reduced menu' : n.onlyIn ? ". Only what's in" : '')),
+    h('div', { class: 'li-sub', style: { marginTop: '4px' } }, nightWhen(n) + (n.by ? '. Orders in by ' + dayName(n.by) + ' ' + clock(n.by) : '') + (forGood() ? '' : byoOnly() ? '. Reduced menu' : n.onlyIn ? ". Only what's in" : '')),
     h('div', { class: 'li-name', style: { marginTop: '8px' } }, b.length ? b.length + (b.length === 1 ? ' order' : ' orders') + ' in, ' + pizzas + (pizzas === 1 ? ' pizza' : ' pizzas') : 'Nobody in yet'),
     h('div', { class: 'btn-row wrap-row' }, b.length > 0 && h('button', { class: 'btn btn-gold btn-small', onclick: getOut }, 'What to get out'),
       h('button', { class: 'btn btn-ghost btn-small', onclick: () => tellSheet((n.title || 'Pizza night') + ': ' + nightWhen(n), 'Get your order in' + (n.by ? ' by ' + dayName(n.by) + ' ' + clock(n.by) : ' early') + '.') }, 'Tell everyone'),
@@ -3098,7 +3311,7 @@ function planNight(n) {
   openSheet(h('div', null, h('h2', { class: 'display' }, n ? 'Change pizza night' : 'Plan a pizza night'),
     h('div', { class: 'price-inputs', style: { marginTop: '14px' } }, h('div', null, h('span', { class: 'lbl' }, 'Day'), inp('day', 'date')), h('div', null, h('span', { class: 'lbl' }, 'Start time'), inp('time', 'time'))),
     h('div', { class: 'field' }, h('label', null, 'Orders in by'), h('select', { class: 'input', onchange: e => { st.cut = e.target.value; } }, cuts.map(([v, l]) => { const o = h('option', { value: v }, l); if (v === st.cut) o.selected = true; return o; })), h('div', { class: 'mini', style: { marginTop: '6px' } }, 'The night before gives your dough time to defrost in the fridge.')),
-    h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'What can they pick?'), byoOnly() ? h('div', { class: 'li-sub' }, 'Your reduced menu is on, so they can only build their own. Turn it off on the kitchen card if you want the full menu for this.') : [menuSeg, h('div', { class: 'mini', style: { marginTop: '6px' } }, 'The full menu gives you a shopping list. Only what\'s in sticks to what you have now.')]),
+    h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'What can they pick?'), forGood() ? h('div', { class: 'li-sub' }, "They build their own, out of what you have ticked as in. It asks you again when you start the night.") : byoOnly() ? h('div', { class: 'li-sub' }, 'Your reduced menu is on, so they can only build their own. Turn it off on the kitchen card if you want the full menu for this.') : [menuSeg, h('div', { class: 'mini', style: { marginTop: '6px' } }, 'The full menu gives you a shopping list. Only what\'s in sticks to what you have now.')]),
     h('div', { class: 'field' }, h('label', null, 'Give it a name (optional)'), inp('title', 'text', { maxlength: '40', placeholder: 'e.g. Boxing Day feed' })),
     h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '18px' }, onclick: save }, n ? 'Save changes' : 'Set it'),
     n && h('button', { class: 'btn btn-danger btn-block', style: { marginTop: '10px' }, onclick: callOff }, 'Call it off')));
@@ -3139,7 +3352,7 @@ function getOut() {
 async function startNight() { return once('night', async () => {
   const b = bookedOrders();
   if (!(await askConfirm('Start pizza night?', b.length ? 'Opens the kitchen, starts ' + b[0].userName + "'s now and lines up the rest in the order they booked. Get the oven hot first." : 'Opens the kitchen. Nobody has booked in, so orders will come in as normal.', 'Start it'))) return;
-  await saveSettings({ kitchenOpen: true, night: null }, "Pizza night's on");
+  await saveSettings({ kitchenOpen: true, night: null }, "Pizza night's on"); if (forGood()) openSoldOut();
   const went = b.map(o => startOrder(o, suggestMins(o))); render();
   try { await Promise.all(went.map(r => r.saved)); } catch { toast("Some of them didn't save. Check your signal."); }
 }); }
@@ -3278,11 +3491,29 @@ function reducedRow() {
       h('div', { class: 'li-sub' }, on ? 'Your pizzas are hidden. People can only build their own.' : 'Only got a few things in? People just build their own out of what you tick.')),
     h('button', { class: 'switch' + (on ? ' on' : ''), 'aria-label': on ? 'Go back to the full menu' : 'Turn on the reduced menu', onclick: () => on ? fullMenu() : openSoldOut(true) }));
 }
+function forGoodRow() { // the reduced menu as the normal menu
+  if (!byoOnly()) return null; const on = forGood();
+  return h('div', { class: 'row between k-row forgood-row' }, h('div', { class: 'grow' }, h('div', { class: 'li-name' }, on ? "It's permanent" : 'Make it permanent'),
+      h('div', { class: 'li-sub' }, on ? "It asks what's in every time you open the kitchen." : "It's your normal menu then, and it asks what's in every time you open the kitchen.")),
+    h('button', { class: 'switch' + (on ? ' on' : ''), 'aria-label': on ? 'Stop making the reduced menu permanent' : 'Make the reduced menu permanent', onclick: () => saveSettings({ byoAsk: !on }, on ? "It won't ask when you open now" : "Grand. It'll ask what's in every time you open.") }));
+}
+// ---------- the dough: 9 inch, 12 inch or both ----------
+const DOUGH = [[9, '9 inch'], [12, '12 inch'], [0, 'Both']], doughNow = l => l.length === 1 ? l[0] : 0, doughList = v => v ? [v] : SIZES.slice();
+const doughSeg = (get, set) => { const seg = h('div', { class: 'seg dough' }), draw = () => seg.replaceChildren(...DOUGH.map(([v, l]) => h('button', { class: get() === v ? 'on' : '', 'aria-pressed': get() === v ? 'true' : 'false', onclick: () => { if (get() === v) return; set(v); blip(440); draw(); } }, l))); draw(); return seg; };
+const doughLeft = v => v ? [...new Set(S.admin.orders.filter(o => (o.status === 'sent' || o.status === 'booked') && (o.items || []).some(i => Number(i.size) !== v)).map(o => o.userName))] : []; // already ordered the other size
+async function setDough(v) {
+  const sizes = doughList(v), who = doughLeft(v); S.options = { ...S.options, sizes };
+  try { await soon(DB.merge('meta', 'options', { sizes })); } catch { return toast("Couldn't save that"); }
+  toast((v ? 'Only ' + v + ' inch now' : 'Both sizes are on') + (who.length ? '. ' + listOut(who) + (who.length === 1 ? ' has' : ' have') + ' the other size in already, so that still stands.' : '')); render();
+}
+function doughRow() {
+  return h('div', { class: 'k-row' }, h('div', { class: 'li-name' }, 'Dough balls'), h('div', { class: 'li-sub', style: { marginBottom: '10px' } }, 'People can only order the size you have.'), doughSeg(() => doughNow(sizesIn()), setDough));
+}
 function fullMenu() { // if things were marked as out, check if they're back in
   const o = opts(), back = async all => {
     closeSheet();
     try { if (all) await soon(DB.merge('meta', 'options', { soldOut: [], soldOutAddons: [] })); } catch { return toast("Couldn't save that"); }
-    saveSettings({ byoOnly: false }, 'The full menu is back on');
+    saveSettings({ byoOnly: false, byoAsk: false }, 'The full menu is back on');
   };
   if (!(o.soldOut || []).length && !(o.soldOutAddons || []).length) return back();
   openSheet(h('div', null, h('h2', { class: 'display' }, 'Back to the full menu'), h('p', { class: 'muted center', style: { marginTop: '8px' } }, "Have you everything back in? If not, any pizza you can't make stays off."),
@@ -3294,27 +3525,31 @@ const onNow = () => { const l = [specialPizza(), ...regularMenu()].filter(p => p
 const HANDY = { bases: [], meats: ['Chorizo'], veg: ['Sweetcorn'], extras: ['Green pesto', 'Red pesto'] }, KEYS = Object.keys(HANDY);
 let weeDraft = null; // what was ticked, if the page gets closed before the reduced menu goes on
 const lineNeeds = i => i.kind === 'half' ? (i.halves || []).flatMap(lineNeeds) : [i.base || 'Tomato', ...(i.toppings || [])];
-function openSoldOut(setup) { // setup: ticking what's in before the reduced menu goes on, so nobody sees it till it's ready
+function openSoldOut(mode) { // no mode: changing it live. true: ticking what's in before the reduced menu goes on. 'open': ticking it before the kitchen opens. Nobody sees those two till they're ready.
+  const setup = !!mode, opening = mode === 'open';
   const o = opts(), wee = setup || byoOnly(), every = stockGroups(), groups = wee ? every.filter(([t]) => t !== OTHERS) : every, was = setup ? weeDraft : null, out = new Set(was ? was.out : (o.soldOut || []).map(norm)), outA = new Set(was ? was.outA : o.soldOutAddons || []);
+  let dough = was ? was.dough : doughNow(sizesIn()); const newDips = was ? was.newDips : [], dipList = () => [...opts().addons, ...newDips.filter(d => !opts().addons.some(a => a.id === d.id))];
   const added = was ? was.added : { bases: [], meats: [], veg: [], extras: [] }, list = key => [...new Set([...opts()[key], ...added[key]])], names = () => [...every.flatMap(([, l]) => l), ...KEYS.flatMap(k => added[k])];
-  const has = x => !out.has(norm(x)), now = () => ({ soldOut: [...new Set(names().filter(x => !has(x)))], soldOutAddons: [...outA], ...Object.fromEntries(KEYS.filter(k => added[k].length).map(k => [k, list(k)])) }), clear = () => { names().forEach(x => out.add(norm(x))); o.addons.forEach(a => outA.add(a.id)); };
-  if (setup && !was && names().filter(has).length > names().length / 2) clear(); // start with nothing ticked, unless it's been set already
+  const has = x => !out.has(norm(x)), now = () => ({ soldOut: [...new Set(names().filter(x => !has(x)))], soldOutAddons: [...outA], sizes: doughList(dough), ...(newDips.length ? { addons: dipList() } : {}), ...Object.fromEntries(KEYS.filter(k => added[k].length).map(k => [k, list(k)])) }), clear = () => { names().forEach(x => out.add(norm(x))); dipList().forEach(a => outA.add(a.id)); };
+  const blank = setup && !was && (!opening || !S.settings.byoSet) && names().filter(has).length > names().length / 2; if (blank) clear(); // start with nothing ticked, unless it's been set already
   let adding = '', typed = '', going = false;
   const put = (key, x) => { // something new, or something that's already there under another list
     const v = capital(String(x || '').trim().replace(/\s+/g, ' ').slice(0, 40)), there = names().find(y => norm(y) === norm(v)); adding = typed = ''; if (!v) return draw();
     if (!there) added[key].push(v); out.delete(norm(v)); blip(520); later();
   };
+  const putDip = x => { const v = capital(String(x || '').trim().replace(/\s+/g, ' ').slice(0, 40)), there = dipList().find(a => norm(a.name) === norm(v)); adding = typed = ''; if (!v) return draw(); if (there) outA.delete(there.id); else newDips.push({ id: 'a-' + newId(), name: v, price: 0.8 }); blip(520); later(); };
   let timer = 0; const body = h('div'), sum = h('div', { class: 'card stock-sum' });
   const save = async () => { clearTimeout(timer); timer = 0; weeDraft = null; try { await DB.merge('meta', 'options', now()); } catch { toast("Couldn't save that"); } };
   const later = () => { if (!setup) { clearTimeout(timer); timer = setTimeout(save, 500); S.options = { ...S.options, ...now() }; } draw(); };
   const flip = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); blip(set.has(k) ? 330 : 520); later(); };
   const chip = (x, no, fn) => h('button', { class: 'chip stock' + (!no ? ' in' : wee ? ' not-in' : ' sold-chip'), 'aria-pressed': no ? 'false' : 'true', onclick: fn }, x);
   const weeSum = () => { // what the reduced menu comes out as
-    const build = KEYS.flatMap(list).filter(has), dips = o.addons.filter(a => !outA.has(a.id)).map(a => low(a.name)), n = night();
+    const build = KEYS.flatMap(list).filter(has), dips = dipList().filter(a => !outA.has(a.id)).map(a => low(a.name)), n = night(), other = doughLeft(dough);
     const stuck = [...new Set(S.admin.orders.filter(x => (x.status === 'sent' || x.status === 'booked') && (x.items || []).some(i => lineNeeds(i).some(t => !has(t)))).map(x => x.userName))];
-    return [list('bases').some(has) ? 'Build your own, with ' + listOut(build.map(low)) + '.' + (dips.length ? ' Plus ' + listOut(dips) + '.' : '') : 'Nothing yet. It needs a base.',
+    return [list('bases').some(has) ? (dough ? dough + ' inch, build your own, with ' : 'Build your own, with ') + listOut(build.map(low)) + '.' + (dips.length ? ' Plus ' + listOut(dips) + '.' : '') : 'Nothing yet. It needs a base.',
       n && setup && 'Orders for pizza night (' + dayName(n.at) + ') get this menu too.',
-      stuck.length > 0 && listOut(stuck) + (stuck.length === 1 ? ' has' : ' have') + " already ordered something you haven't ticked. " + (stuck.length === 1 ? 'That order still stands.' : 'Those orders still stand.')];
+      stuck.length > 0 && listOut(stuck) + (stuck.length === 1 ? ' has' : ' have') + " already ordered something you haven't ticked. " + (stuck.length === 1 ? 'That order still stands.' : 'Those orders still stand.'),
+      other.length > 0 && listOut(other) + (other.length === 1 ? ' has' : ' have') + ' the other size of dough ordered already. That still stands.'];
   };
   const fullSum = () => {
     const l = [specialPizza(), ...regularMenu()].filter(p => p && p.available !== false), yes = l.filter(p => !cantMake(p)), no = l.filter(p => cantMake(p));
@@ -3322,14 +3557,16 @@ function openSoldOut(setup) { // setup: ticking what's in before the reduced men
   };
   const draw = () => {
     sum.replaceChildren(h('div', { class: 'li-name' }, setup ? 'What people will get' : 'What people can order'), ...(wee ? weeSum() : fullSum()).filter(Boolean).map((t, i) => h('div', { class: 'li-sub', style: i ? { marginTop: '4px' } : {} }, t)));
-    body.replaceChildren(...groups.map(([title, l2, key]) => {
+    body.replaceChildren(h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Dough balls'), doughSeg(() => dough, v => { dough = v; later(); })), ...groups.map(([title, l2, key]) => {
         const all = key ? list(key) : l2, box = adding && adding === key && h('input', { class: 'input', maxlength: '40', value: typed, placeholder: 'e.g. ' + { bases: 'Garlic', meats: 'Nduja', veg: 'Mushrooms', extras: 'Rocket' }[key], enterkeyhint: 'done', oninput: e => { typed = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') put(key, typed); } });
         return h('div', { class: 'field' }, h('span', { class: 'lbl' }, title), h('div', { class: 'chips' }, all.map(x => chip(x, !has(x), () => { if (setup && added[key] && added[key].includes(x) && has(x)) { added[key] = added[key].filter(y => y !== x); blip(330); later(); } else flip(out, norm(x)); })),
             key && HANDY[key].filter(x => !names().some(y => norm(y) === norm(x))).map(x => h('button', { class: 'chip stock not-in', 'aria-label': 'Add ' + x, onclick: () => put(key, x) }, '+ ' + x)),
             key && !box && h('button', { class: 'chip stock add-chip', 'aria-label': 'Add something else to ' + title.toLowerCase(), onclick: () => { adding = key; typed = ''; draw(); const i = body.querySelector('.addrow input'); if (i) i.focus(); } }, '+ Other')),
           box && h('div', { class: 'addrow' }, box, h('button', { class: 'btn btn-gold btn-small', onclick: () => put(key, typed) }, 'Add')));
       }),
-      ...(o.addons.length ? [h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Hot honey and dips'), h('div', { class: 'chips' }, o.addons.map(a => chip(a.name, outA.has(a.id), () => flip(outA, a.id)))))] : []));
+      h('div', { class: 'field' }, h('span', { class: 'lbl' }, 'Hot honey and dips'), h('div', { class: 'chips' }, dipList().map(a => chip(a.name, outA.has(a.id), () => flip(outA, a.id))),
+          adding !== 'dips' && h('button', { class: 'chip stock add-chip', 'aria-label': 'Add another dip', onclick: () => { adding = 'dips'; typed = ''; draw(); const i = body.querySelector('.addrow input'); if (i) i.focus(); } }, '+ Other')),
+        adding === 'dips' && h('div', { class: 'addrow' }, h('input', { class: 'input', maxlength: '40', value: typed, placeholder: 'e.g. Curry dip', enterkeyhint: 'done', oninput: e => { typed = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') putDip(typed); } }), h('button', { class: 'btn btn-gold btn-small', onclick: () => putDip(typed) }, 'Add'))));
   };
   const special = () => { // a one-off made of whatever's in
     const sp = specialPizza(), tops = [...list('meats'), ...list('veg')].filter(has).slice(0, 5), base = list('bases').filter(has)[0];
@@ -3340,17 +3577,18 @@ function openSoldOut(setup) { // setup: ticking what's in before the reduced men
     if (!list('bases').some(has)) return toast('Tap a base first, or nobody can build anything');
     going = true; weeDraft = null; closeSheet();
     try { await soon(DB.merge('meta', 'options', now())); } catch { return toast("Couldn't save that"); }
+    if (opening) { await saveSettings({ kitchenOpen: true, byoSet: true }, "Kitchen's open"); return; }
     saveSettings({ byoOnly: true }, 'Reduced menu is on. People can only build their own.');
   };
   draw();
-  openSheet(h('div', null, h('h2', { class: 'display' }, setup ? 'Reduced menu' : "What's in?"),
-    h('p', { class: 'muted center small', style: { marginTop: '6px' } }, setup ? 'Tap what you have and it goes gold. Nobody sees it till you put it on.' : wee ? 'Gold is in. Tap to change it. Everyone sees it straight away.' : 'Gold is in, red is out. Tap to change it. Everyone sees it straight away.'),
+  openSheet(h('div', null, h('h2', { class: 'display' }, opening ? "What's in the night?" : setup ? 'Reduced menu' : "What's in?"),
+    h('p', { class: 'muted center small', style: { marginTop: '6px' } }, opening ? blank ? "Tap what you have and it goes gold. Nobody sees it till you open up. It remembers it for the next time." : "Last time's is still ticked in gold. Change whatever's different, then open up." : setup ? 'Tap what you have and it goes gold. Nobody sees it till you put it on.' : wee ? 'Gold is in. Tap to change it. Everyone sees it straight away.' : 'Gold is in, red is out. Tap to change it. Everyone sees it straight away.'),
     h('div', { class: 'btn-row' }, h('button', { class: 'btn btn-ghost btn-small', onclick: () => { out.clear(); outA.clear(); later(); } }, "Everything's in"),
       h('button', { class: 'btn btn-gold btn-small', onclick: () => { clear(); later(); toast('All off. Now tap what you have.'); } }, setup ? 'Clear them all' : 'Only got a few things')),
     body, sum,
     !wee && h('button', { class: 'btn btn-gold btn-block', style: { marginTop: '12px' }, onclick: special }, "Make a special out of what's in"),
-    setup ? h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '12px' }, onclick: putOn }, 'Put the reduced menu on')
-      : h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '10px' }, onclick: () => closeSheet() }, 'Done')), () => { if (timer) save(); if (setup && !going) weeDraft = { out: [...out], outA: [...outA], added }; });
+    setup ? h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '12px' }, onclick: putOn }, opening ? 'Open the kitchen' : 'Put the reduced menu on')
+      : h('button', { class: 'btn btn-primary btn-block', style: { marginTop: '10px' }, onclick: () => closeSheet() }, 'Done')), () => { if (timer) save(); if (setup && !going) weeDraft = { out: [...out], outA: [...outA], added, dough, newDips }; });
 }
 async function finishOrder(o) { return once('f' + o.id, async () => {
   const e = effStage(o);
@@ -3496,7 +3734,7 @@ function adminLists() {
   };
   const num = (obj, k) => h('input', { class: 'input', type: 'number', step: '0.10', min: '0', value: String(obj[k]), oninput: e => { obj[k] = Math.max(0, parseFloat(e.target.value) || 0); } });
   return h('div', null,
-    h('p', { class: 'muted small', style: { marginTop: '12px' } }, 'These are what people can pick on a build-your-own pizza, plus the hot honey and dips. Tap one to remove it.'),
+    h('p', { class: 'muted small', style: { marginTop: '12px' } }, forGood() ? "Everything you'd ever have goes in here. What's in on the night gets ticked when you open the kitchen. Tap one here to take it off for good." : 'These are what people can pick on a build-your-own pizza, plus the hot honey and dips. Tap one to remove it.'),
     listEditor('bases', 'Bases'), listEditor('meats', 'Meats'), listEditor('veg', 'Veg'), listEditor('extras', 'Extras', 'Things that go on top, like basil or a drizzle'),
     h('div', { class: 'card', style: { marginTop: '12px' } }, h('div', { class: 'li-name' }, 'Hot honey and dips'), h('div', { class: 'li-sub' }, 'With their takeaway price'),
       d.addons.map(a => h('div', { class: 'addon-row' },
@@ -3575,7 +3813,10 @@ function adminStats() {
   const month = done.filter(o => (o.doneAt || o.createdAt) >= monthStart);
   const counts = new Map();
   for (const o of done) for (const i of o.items || []) { const k = i.kind === 'byo' ? 'Build your own' : i.kind === 'half' ? 'Half and half' : i.name; counts.set(k, (counts.get(k) || 0) + (Number(i.qty) || 0)); }
-  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const picked = new Map(); // every topping, and how many pizzas it's been on
+  for (const o of done) for (const i of o.items || []) for (const x of i.kind === 'half' ? i.halves || [] : [i]) for (const n of [...(x.toppings || []), ...(i.kind === 'byo' ? bits(x.finish) : [])]) { const e = picked.get(norm(n)) || [n, 0]; e[1] += Number(i.qty) || 0; picked.set(norm(n), e); }
+  const never = forGood() && picked.size ? [...opts().meats, ...opts().veg].filter(x => !picked.has(norm(x))) : [];
+  const top = (forGood() ? [...picked.values()] : [...counts.entries()]).sort((a, b) => b[1] - a[1]).slice(0, forGood() ? 10 : 5);
   const max = top.length ? top[0][1] : 1;
   const by = new Map();
   for (const r of S.admin.ratings) { if (!r.stars) continue; const k = r.pizzaName || 'Unknown'; const x = by.get(k) || { name: k, sum: 0, n: 0 }; x.sum += Number(r.stars); x.n++; by.set(k, x); }
@@ -3596,11 +3837,11 @@ function adminStats() {
         tile('Pizzas all time', String(sum(done, qtyOf)), done.length + (done.length === 1 ? ' order' : ' orders')),
         tile('Takeaway money saved', money(sum(done, o => Number(o.total) || 0)), 'across everyone'),
         tile('Busiest night', busiest, 'most orders come in then')),
-      h('h2', { class: 'display sec-title' }, 'Most ordered'),
+      top.length > 0 && h('h2', { class: 'display sec-title' }, forGood() ? 'What people put on' : 'Most ordered'),
       h('div', { class: 'card' }, top.map(([name, n]) => h('div', { class: 'list-row' },
-        h('div', { class: 'grow' }, h('div', { class: 'li-name' }, name), h('div', { class: 'bar' }, h('i', { style: { width: (n / max * 100) + '%' } }))), big(String(n))))),
-      rated.length > 0 && h('h2', { class: 'display sec-title' }, 'Best rated'),
-      rated.length > 0 && h('div', { class: 'card' }, rated.map(r => h('div', { class: 'list-row' },
+        h('div', { class: 'grow' }, h('div', { class: 'li-name' }, name), h('div', { class: 'bar' }, h('i', { style: { width: (n / max * 100) + '%' } }))), big(String(n)))), never.length > 0 && h('div', { class: 'li-sub never', style: { marginTop: '10px' } }, 'Nobody has had: ' + listOut(never.map(low)) + '.')),
+      !forGood() && rated.length > 0 && h('h2', { class: 'display sec-title' }, 'Best rated'),
+      !forGood() && rated.length > 0 && h('div', { class: 'card' }, rated.map(r => h('div', { class: 'list-row' },
         h('div', { class: 'grow' }, h('div', { class: 'li-name' }, r.name), h('div', { class: 'li-sub' }, r.n + (r.n === 1 ? ' rating' : ' ratings'))), big((r.sum / r.n).toFixed(1))))),
       fan && h('div', { class: 'card', style: { marginTop: '14px' } }, h('div', { class: 'mini' }, 'Biggest fan'),
         h('div', { class: 'row between' }, h('div', { class: 'li-name', style: { fontSize: '20px' } }, fan[0]), big(fan[1] + (fan[1] === 1 ? ' pizza' : ' pizzas'))))
@@ -3716,7 +3957,7 @@ function loadCache() {
   const sess = lsGet('cc_session', null), u = sess && S.users.find(x => x.id === sess.uid && x.pinHash === sess.pinHash); if (u) { S.me = u; loadBasket(); }
 }
 // a phone can leave the app open for days, so check for a newer version when it's picked up again
-const VERSION = 15; let lastCheck = Date.now();
+const VERSION = 18; let lastCheck = Date.now();
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || location.protocol !== 'https:' || window.self !== window.top || Date.now() - lastCheck < 10 * 60000) return;
   lastCheck = Date.now();
@@ -3803,7 +4044,7 @@ async function startData() {
   S.mode = DB.mode; dbUp(DB); dbOn = true;
   setTimeout(() => { if (!(S.ready && S.usersLoaded) && !S.dbError) { S.dbError = 'no internet'; softRender(); } }, 9000);
   DB.watchCol('menu', list => { S.menu = list; S.menuLoaded = true; saveCache(); softRender(); }, null, onDbErr);
-  DB.watchDoc('meta', 'options', d => { S.options = d ? { ...DEFAULT_OPTIONS, ...d } : clone(DEFAULT_OPTIONS); saveCache(); softRender(); }, onDbErr);
+  DB.watchDoc('meta', 'options', d => { S.options = d ? { ...DEFAULT_OPTIONS, ...d } : clone(DEFAULT_OPTIONS); S.optionsLoaded = !!d; saveCache(); addNewThings(); softRender(); }, onDbErr);
   watchRatings();
   DB.watchDoc('meta', 'stats', d => { S.stats = d; S.statsLoaded = true; if (S.admin.authed && S.admin.ordersInit) publishStats(); softRender(); }, onDbErr);
   DB.watchDoc('meta', 'settings', d => {
